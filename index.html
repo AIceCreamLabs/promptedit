@@ -1,0 +1,870 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CSS Leopard</title>
+<style>
+
+/* ===============================
+   1. RESET
+   =============================== */
+
+*, *::before, *::after { margin:0; padding:0; box-sizing:border-box; }
+
+html, body {
+  width:100%; height:100%; overflow:hidden;
+  background:#1c1917;
+}
+
+/* ===============================
+   2. COLORS
+   =============================== */
+
+:root {
+  --fur:      #d4a34a;
+  --lt:       #e8c47a;
+  --dk:       #a07a38;
+  --belly:    #e3b96a;
+  --r:        #3b2818;
+  --r2:       #4a3320;
+  --ear:      #6b4423;
+  --ew:       #e8dcc8;
+  --ei:       #c8872a;
+  --pup:      #1c1917;
+  --nose:     #2c1810;
+  --muz:      #e8c880;
+  --tip:      #1c0f05;
+  --gd:       #2a2520;
+  --shd:      rgba(0,0,0,0.35);
+  --dust:     rgba(255,255,255,0.07);
+  --spd:      1;
+  --t:        2.8s;
+  --sc:       cubic-bezier(0.65,0,0.35,1);
+}
+
+/* ===============================
+   3. SCENE
+   =============================== */
+
+.scene {
+  position:fixed; inset:0;
+  display:flex; align-items:center; justify-content:center;
+  background:#1c1917;
+}
+
+.stage {
+  position:relative;
+  width:1100px; height:600px;
+  overflow:visible;
+}
+
+/* ===============================
+   4. UNIVERSAL RIG
+   =============================== */
+
+.l {
+  position:absolute;
+  left:50%; top:50%;
+  width:950px; height:560px;
+  transform:translate(-48%,-58%);
+}
+
+.l > * {
+  position:absolute;
+  left:var(--x); top:var(--y);
+  width:var(--w); height:var(--h);
+  animation:var(--an) calc(var(--t)*var(--spd)) var(--sc) infinite;
+  animation-delay:var(--dl,0s);
+}
+
+.l > * > div {
+  position:absolute;
+  left:var(--sx,0); top:var(--sy,0);
+  width:var(--sw,100%); height:var(--sh,100%);
+  background-color:var(--bg,var(--fur));
+  border-radius:var(--rd,0);
+  clip-path:var(--cp,none);
+  transform-origin:var(--or,50% 0%);
+}
+
+.rose {
+  background:
+    radial-gradient(circle at 28% 34%, transparent 9px, var(--r) 9.5px, var(--r) 13px, transparent 13.5px),
+    radial-gradient(circle at 52% 48%, transparent 7px, var(--r2) 7.5px, var(--r2) 11px, transparent 11.5px),
+    radial-gradient(circle at 72% 22%, transparent 6px, var(--r) 6.5px, var(--r) 10px, transparent 10.5px),
+    radial-gradient(circle at 62% 68%, transparent 8px, var(--r2) 8.5px, var(--r2) 12px, transparent 12.5px),
+    radial-gradient(circle at 35% 12%, transparent 5px, var(--r) 5.5px, var(--r) 9px, transparent 9.5px),
+    radial-gradient(circle at 12% 58%, transparent 7px, var(--r2) 7.5px, var(--r2) 11px, transparent 11.5px),
+    radial-gradient(circle at 45% 78%, transparent 5px, var(--r) 5.5px, var(--r) 9px, transparent 9.5px),
+    var(--fur);
+}
+
+/* ===============================
+   5. GROUND + SHADOW
+   =============================== */
+
+.gd { position:absolute; left:0; right:0; bottom:80px; height:2px; background:var(--gd); }
+
+.sd {
+  position:absolute;
+  left:150px; right:150px; bottom:76px;
+  height:18px;
+  background:var(--shd);
+  border-radius:50%;
+  filter:blur(8px);
+  animation:shd calc(var(--t)*var(--spd)) var(--sc) infinite;
+}
+
+@keyframes shd {
+  0%,100% { transform:scaleX(1); opacity:0.7; }
+  50%     { transform:scaleX(0.86); opacity:0.4; }
+}
+
+/* ===============================
+   6. HEAD — big cranium, short muzzle
+   =============================== */
+
+.hd { --x:35px; --y:60px; --w:108px; --h:85px; --an:hd; z-index:7; }
+.hd > div { --rd:58% 35% 28% 50%; --sx:4px; --or:50% 100%; }
+
+/* ear far */
+.eb { --x:72px; --y:30px; --w:20px; --h:28px; --an:ear; z-index:6; }
+.eb > div { --rd:50% 50% 20% 20%; --bg:var(--ear); --or:50% 100%; transform:rotate(-14deg); }
+
+/* ear near */
+.ef { --x:54px; --y:34px; --w:24px; --h:32px; --an:ear; z-index:8; }
+.ef > div { --rd:50% 50% 20% 20%; --bg:var(--ear); --or:50% 100%; transform:rotate(6deg); }
+.ef > div::after {
+  content:'';
+  position:absolute; left:5px; top:6px;
+  width:15px; height:18px;
+  background:var(--lt); border-radius:50% 50% 20% 20%;
+  opacity:0.45;
+}
+
+/* eye */
+.ey { --x:20px; --y:28px; --w:24px; --h:20px; --an:none; }
+.ey > div { --rd:50%; --bg:var(--ew); --or:center; box-shadow:inset 0 1px 3px rgba(0,0,0,0.15); }
+.ey > div::after {
+  content:'';
+  position:absolute; left:6px; top:3px;
+  width:15px; height:13px;
+  background:var(--ei); border-radius:50%;
+}
+.ey > div::before {
+  content:'';
+  position:absolute; left:10px; top:5px;
+  width:8px; height:9px;
+  background:var(--pup); border-radius:50%; z-index:1;
+}
+
+/* muzzle — wide, short */
+.mz { --x:-4px; --y:46px; --w:54px; --h:34px; --an:none; }
+.mz > div { --rd:45% 20% 35% 55%; --bg:var(--muz); transform:rotate(-4deg); }
+
+/* nose */
+.nz { --x:2px; --y:48px; --w:13px; --h:10px; --an:none; z-index:2; }
+.nz > div { --rd:40% 40% 30% 30%; --bg:var(--nose); transform:rotate(-4deg); }
+
+/* cheek mass */
+.ck { --x:28px; --y:38px; --w:42px; --h:30px; --an:none; z-index:1; }
+.ck > div { --rd:50%; --bg:var(--dk); --or:center; opacity:0.25; }
+
+/* whisker dots */
+.ws { --x:6px; --y:62px; --w:26px; --h:18px; --an:none; }
+.ws > div { --bg:none; }
+.ws > div::after {
+  content:'';
+  position:absolute; inset:0;
+  background:radial-gradient(circle,var(--r) 1.5px,transparent 1.5px) 0 0 / 10px 8px;
+  opacity:0.3;
+}
+
+/* ===============================
+   7. NECK — almost nonexistent
+   =============================== */
+
+.nk { --x:98px; --y:88px; --w:38px; --h:32px; --an:nk; z-index:6; }
+.nk > div { --rd:42% 30% 48% 35%; --sx:4px; }
+
+/* ===============================
+   8. BODY — 5 masses
+   =============================== */
+
+/* Shoulders — DOMINANT */
+.sh { --x:88px; --y:30px; --w:180px; --h:172px; --an:sh; z-index:5; }
+.sh > div { --rd:55% 42% 35% 50%; }
+
+/* Ribcage — barrel */
+.rb { --x:232px; --y:48px; --w:125px; --h:140px; --an:rb; z-index:5; }
+.rb > div { --rd:32% 40% 42% 48%; }
+
+/* Waist — narrow tucked */
+.wa { --x:328px; --y:78px; --w:74px; --h:92px; --an:wa; z-index:5; }
+.wa > div { --rd:42% 38% 35% 48%; }
+
+/* Hips — slightly smaller than shoulders */
+.hp { --x:378px; --y:28px; --w:162px; --h:176px; --an:hp; z-index:5; }
+.hp > div { --rd:45% 58% 40% 55%; }
+
+/* Belly gradient on ribcage and waist */
+.rb > div, .wa > div, .hp > div {
+  background-image:
+    radial-gradient(ellipse 100% 42% at 50% 85%, var(--belly) 0%, transparent 70%);
+}
+.sh > div {
+  background-image:
+    radial-gradient(circle at 45% 82%, var(--belly) 0%, transparent 40%),
+    var(--bg, var(--fur));
+}
+
+/* ===============================
+   9. TAIL — thick to thin, 8 segs
+   =============================== */
+
+.tl { z-index:3; --an:tw; }
+.tl > div { --rd:50%; }
+
+.t1 { --x:508px; --y:62px; --w:74px; --h:30px; --dl:0s; }
+.t2 { --x:560px; --y:48px; --w:70px; --h:27px; --dl:-0.15s; }
+.t3 { --x:608px; --y:22px; --w:64px; --h:24px; --dl:-0.3s; }
+.t4 { --x:636px; --y:-10px; --w:58px; --h:21px; --dl:-0.45s; }
+.t5 { --x:642px; --y:-44px; --w:52px; --h:18px; --dl:-0.6s; }
+.t6 { --x:626px; --y:-74px; --w:46px; --h:15px; --dl:-0.75s; }
+.t7 { --x:592px; --y:-96px; --w:40px; --h:12px; --dl:-0.9s; }
+.t8 { --x:548px; --y:-110px; --w:34px; --h:10px; --dl:-1.05s; }
+
+.t1 > div { --bg:var(--dk); } .t2 > div { --bg:var(--fur); }
+.t3 > div { --bg:var(--dk); } .t4 > div { --bg:var(--fur); }
+.t5 > div { --bg:var(--dk); } .t6 > div { --bg:var(--fur); }
+.t7 > div { --bg:var(--dk); } .t8 > div { --bg:var(--tip); }
+
+.tl::after {
+  content:'';
+  position:absolute; inset:0; border-radius:50%;
+  background:repeating-linear-gradient(
+    90deg, transparent 0px, transparent 10px,
+    var(--r) 10px, var(--r) 14px,
+    transparent 14px, transparent 22px
+  );
+  opacity:0.5;
+  pointer-events:none;
+}
+.tl:is(.t8)::after { display:none; }
+
+/* ===============================
+   10. FAR LEGS — behind body
+   =============================== */
+
+.lf { z-index:2; }
+
+/* Far Front (right) */
+.ff { --x:148px; --y:172px; --w:46px; --h:370px; --an:none; }
+
+.fs { --x:0px; --y:-8px; --w:46px; --h:55px; --an:fs; }
+.fs > div { --rd:48% 30% 38% 50%; --bg:var(--dk); }
+
+.fu { --x:10px; --y:40px; --w:28px; --h:122px; --an:fu; }
+.fu > div { --rd:8px; --bg:var(--dk); --or:50% 0%; }
+
+.fk { --x:8px; --y:154px; --w:30px; --h:16px; --an:fk; }
+.fk > div { --rd:50%; --bg:var(--dk); }
+
+.fl { --x:10px; --y:164px; --w:24px; --h:152px; --an:fl; }
+.fl > div { --rd:6px; --bg:var(--dk); --or:50% 0%; }
+
+.fp { --x:6px; --y:310px; --w:32px; --h:18px; --an:fp; }
+.fp > div { --rd:10px 10px 6px 6px; --bg:var(--dk); --or:50% 0%; }
+
+/* Far Rear (right) */
+.fr { --x:385px; --y:138px; --w:64px; --h:380px; --an:none; }
+
+.ft { --x:0px; --y:-8px; --w:60px; --h:105px; --an:ft; }
+.ft > div { --rd:42% 35% 25% 48%; --bg:var(--dk); }
+
+.fh { --x:26px; --y:92px; --w:34px; --h:24px; --an:fh; }
+.fh > div { --rd:45% 40% 28% 35%; --bg:var(--dk); }
+
+.fv { --x:28px; --y:110px; --w:28px; --h:240px; --an:fv; }
+.fv > div { --rd:7px; --bg:var(--dk); --or:50% 0%; }
+
+.fq { --x:24px; --y:344px; --w:36px; --h:18px; --an:fq; }
+.fq > div { --rd:10px 10px 6px 6px; --bg:var(--dk); --or:50% 0%; }
+
+/* ===============================
+   11. NEAR LEGS — in front
+   =============================== */
+
+.ln { z-index:8; }
+
+/* Near Front (left) */
+.nf { --x:105px; --y:168px; --w:54px; --h:370px; --an:none; }
+
+.ns { --x:-2px; --y:-8px; --w:56px; --h:60px; --an:ns; }
+.ns > div { --rd:50% 35% 40% 55%; }
+.ns > div::after {
+  content:'';
+  position:absolute;
+  left:-12px; top:6px;
+  width:34px; height:42px;
+  background:var(--fur); border-radius:50% 10% 35% 55%;
+  opacity:0.55;
+}
+
+.nu { --x:16px; --y:44px; --w:34px; --h:125px; --an:nu; }
+.nu > div { --rd:10px; --or:50% 0%; }
+
+.nk2 { --x:14px; --y:160px; --w:36px; --h:18px; --an:nk2; }
+.nk2 > div { --rd:50%; --bg:var(--fur); }
+
+.nl { --x:18px; --y:172px; --w:30px; --h:148px; --an:nl; }
+.nl > div { --rd:7px; --bg:var(--fur); --or:50% 0%; }
+
+.np { --x:14px; --y:314px; --w:38px; --h:18px; --an:np; }
+.np > div { --rd:12px 12px 6px 6px; --bg:var(--fur); --or:50% 0%; }
+
+/* Near Rear (left) */
+.nr { --x:335px; --y:134px; --w:84px; --h:390px; --an:none; z-index:6; }
+
+.nt { --x:0px; --y:-6px; --w:82px; --h:112px; --an:nt; }
+.nt > div { --rd:48% 38% 30% 52%; }
+
+.nh { --x:40px; --y:100px; --w:40px; --h:28px; --an:nh; }
+.nh > div { --rd:50% 40% 28% 45%; --bg:var(--fur); }
+
+.nv { --x:42px; --y:122px; --w:34px; --h:232px; --an:nv; }
+.nv > div { --rd:8px; --bg:var(--fur); --or:50% 0%; }
+
+.nq { --x:38px; --y:348px; --w:44px; --h:18px; --an:nq; }
+.nq > div { --rd:14px 14px 6px 6px; --bg:var(--fur); --or:50% 0%; }
+
+/* ===============================
+   12. DUST
+   =============================== */
+
+.dt {
+  position:absolute;
+  width:var(--pw,3px); height:var(--ph,3px);
+  background:var(--dust); border-radius:50%;
+  pointer-events:none;
+  left:var(--px); top:var(--py);
+  animation:dst var(--pd,5s) ease-in-out var(--pdl,0s) infinite;
+}
+
+/* ===============================
+   13. SLOW-MO TOGGLE
+   =============================== */
+
+#sl { display:none; }
+#sl:checked ~ .scene { --spd:0.3; }
+
+.lb {
+  position:fixed;
+  bottom:28px; left:50%;
+  transform:translateX(-50%);
+  color:rgba(255,255,255,0.2);
+  font:13px/1 monospace; letter-spacing:2px;
+  cursor:pointer; z-index:100;
+  user-select:none; transition:color 0.3s;
+}
+.lb:hover { color:rgba(255,255,255,0.5); }
+#sl:checked ~ .scene + .lb { color:rgba(255,255,255,0.5); }
+#sl:checked ~ .scene + .lb::after { content:' [ON]'; }
+
+/* ===============================
+   14. KEYFRAMES — feline walk
+   =============================== */
+
+/* Head — rock-steady */
+@keyframes hd {
+  0%,100% { transform:translate(0,0) rotate(0deg); }
+  16.7%   { transform:translate(0,-1px) rotate(0.5deg); }
+  25%     { transform:translate(1px,0) rotate(0.3deg); }
+  33.3%   { transform:translate(0,0) rotate(0deg); }
+  50%     { transform:translate(-1px,0) rotate(-0.5deg); }
+  66.7%   { transform:translate(-1px,1px) rotate(-0.8deg); }
+  75%     { transform:translate(0,0) rotate(-0.3deg); }
+  83.3%   { transform:translate(0,0) rotate(0deg); }
+}
+
+@keyframes ear {
+  0%,100% { transform:rotate(0deg); }
+  50%     { transform:rotate(-3deg); }
+}
+
+@keyframes nk {
+  0%,100% { transform:translate(0,0); }
+  25%     { transform:translate(2px,2px); }
+  50%     { transform:translate(0,0); }
+  75%     { transform:translate(-2px,-2px); }
+}
+
+/* Spine accordion */
+@keyframes sh {
+  0%,100% { transform:translateY(2px); }
+  25%     { transform:translateY(-10px); }
+  50%     { transform:translateY(2px); }
+  75%     { transform:translateY(-2px); }
+}
+
+@keyframes rb {
+  0%,100% { transform:scaleX(1) translateY(0); }
+  25%     { transform:scaleX(0.95) translateY(5px); }
+  50%     { transform:scaleX(1) translateY(0); }
+  75%     { transform:scaleX(1.05) translateY(-3px); }
+}
+
+@keyframes wa {
+  0%,100% { transform:scaleX(1) translateY(0); }
+  25%     { transform:scaleX(0.92) translateY(6px); }
+  50%     { transform:scaleX(1) translateY(0); }
+  75%     { transform:scaleX(1.08) translateY(-4px); }
+}
+
+@keyframes hp {
+  0%,100% { transform:translateY(0); }
+  25%     { transform:translateY(6px); }
+  50%     { transform:translateY(0); }
+  75%     { transform:translateY(-10px); }
+}
+
+/* Tail wave */
+@keyframes tw {
+  0%,100% { transform:rotate(var(--tr,0deg)) translateY(0); }
+  25%     { transform:rotate(calc(var(--tr,0deg)+8deg)) translateY(-7px); }
+  50%     { transform:rotate(var(--tr,0deg)) translateY(0); }
+  75%     { transform:rotate(calc(var(--tr,0deg)-7deg)) translateY(6px); }
+}
+
+.t1 { --tr:-4deg; } .t2 { --tr:-20deg; }
+.t3 { --tr:-44deg; } .t4 { --tr:-72deg; }
+.t5 { --tr:-102deg; } .t6 { --tr:-132deg; }
+.t7 { --tr:-156deg; } .t8 { --tr:-174deg; }
+
+/* Near Front (left) — reach/plant/push */
+@keyframes ns {
+  0%,100% { transform:rotate(-2deg); }
+  12.5%   { transform:rotate(-10deg); }
+  25%     { transform:rotate(-16deg); }
+  37.5%   { transform:rotate(-8deg); }
+  50%     { transform:rotate(0deg); }
+  62.5%   { transform:rotate(6deg); }
+  75%     { transform:rotate(12deg); }
+  87.5%   { transform:rotate(5deg); }
+}
+@keyframes nu {
+  0%,100% { transform:rotate(-14deg); }
+  12.5%   { transform:rotate(-6deg); }
+  25%     { transform:rotate(0deg); }
+  37.5%   { transform:rotate(6deg); }
+  50%     { transform:rotate(12deg); }
+  62.5%   { transform:rotate(6deg); }
+  75%     { transform:rotate(-2deg); }
+  87.5%   { transform:rotate(-8deg); }
+}
+@keyframes nk2 {
+  0%,100% { transform:rotate(0deg); }
+  25%     { transform:rotate(-8deg); }
+  50%     { transform:rotate(0deg); }
+  75%     { transform:rotate(5deg); }
+}
+@keyframes nl {
+  0%,100% { transform:rotate(10deg); }
+  12.5%   { transform:rotate(4deg); }
+  25%     { transform:rotate(-2deg); }
+  37.5%   { transform:rotate(-6deg); }
+  50%     { transform:rotate(-12deg); }
+  62.5%   { transform:rotate(-5deg); }
+  75%     { transform:rotate(2deg); }
+  87.5%   { transform:rotate(7deg); }
+}
+@keyframes np {
+  0%,100% { transform:translate(0,0); }
+  12.5%   { transform:translate(2px,-2px); }
+  25%     { transform:translate(4px,-4px); }
+  37.5%   { transform:translate(2px,-2px); }
+  50%     { transform:translate(0,0); }
+  62.5%   { transform:translate(-3px,1px); }
+  75%     { transform:translate(-5px,3px); }
+  87.5%   { transform:translate(-2px,1px); }
+}
+
+/* Near Rear (left) — hock drive */
+@keyframes nt {
+  0%,100% { transform:rotate(12deg); }
+  12.5%   { transform:rotate(5deg); }
+  25%     { transform:rotate(-2deg); }
+  37.5%   { transform:rotate(-8deg); }
+  50%     { transform:rotate(-18deg); }
+  62.5%   { transform:rotate(-10deg); }
+  75%     { transform:rotate(-2deg); }
+  87.5%   { transform:rotate(6deg); }
+}
+@keyframes nh {
+  0%,100% { transform:rotate(0deg); }
+  25%     { transform:rotate(-8deg); }
+  50%     { transform:rotate(3deg); }
+  75%     { transform:rotate(7deg); }
+}
+@keyframes nv {
+  0%,100% { transform:rotate(-12deg); }
+  12.5%   { transform:rotate(-6deg); }
+  25%     { transform:rotate(0deg); }
+  37.5%   { transform:rotate(6deg); }
+  50%     { transform:rotate(16deg); }
+  62.5%   { transform:rotate(8deg); }
+  75%     { transform:rotate(0deg); }
+  87.5%   { transform:rotate(-8deg); }
+}
+@keyframes nq {
+  0%,100% { transform:translate(0,0); }
+  12.5%   { transform:translate(2px,-2px); }
+  25%     { transform:translate(5px,-4px); }
+  37.5%   { transform:translate(2px,-2px); }
+  50%     { transform:translate(0,0); }
+  62.5%   { transform:translate(-3px,1px); }
+  75%     { transform:translate(-6px,3px); }
+  87.5%   { transform:translate(-2px,1px); }
+}
+
+/* Far Front (right) — opposite phase */
+@keyframes fs {
+  0%,100% { transform:rotate(0deg); }
+  50%     { transform:rotate(12deg); }
+}
+@keyframes fu {
+  0%,100% { transform:rotate(12deg); }
+  12.5%   { transform:rotate(6deg); }
+  25%     { transform:rotate(0deg); }
+  37.5%   { transform:rotate(-6deg); }
+  50%     { transform:rotate(-14deg); }
+  62.5%   { transform:rotate(-6deg); }
+  75%     { transform:rotate(2deg); }
+  87.5%   { transform:rotate(8deg); }
+}
+@keyframes fk {
+  0%,100% { transform:rotate(0deg); }
+  50%     { transform:rotate(-5deg); }
+}
+@keyframes fl {
+  0%,100% { transform:rotate(-12deg); }
+  12.5%   { transform:rotate(-4deg); }
+  25%     { transform:rotate(2deg); }
+  37.5%   { transform:rotate(6deg); }
+  50%     { transform:rotate(10deg); }
+  62.5%   { transform:rotate(4deg); }
+  75%     { transform:rotate(-2deg); }
+  87.5%   { transform:rotate(-6deg); }
+}
+@keyframes fp {
+  0%,100% { transform:translate(0,0); }
+  12.5%   { transform:translate(-2px,1px); }
+  25%     { transform:translate(-4px,2px); }
+  37.5%   { transform:translate(-2px,1px); }
+  50%     { transform:translate(0,0); }
+  62.5%   { transform:translate(2px,-2px); }
+  75%     { transform:translate(5px,-4px); }
+  87.5%   { transform:translate(2px,-2px); }
+}
+
+/* Far Rear (right) — opposite phase */
+@keyframes ft {
+  0%,100% { transform:rotate(-18deg); }
+  12.5%   { transform:rotate(-10deg); }
+  25%     { transform:rotate(-2deg); }
+  37.5%   { transform:rotate(6deg); }
+  50%     { transform:rotate(12deg); }
+  62.5%   { transform:rotate(5deg); }
+  75%     { transform:rotate(-2deg); }
+  87.5%   { transform:rotate(-8deg); }
+}
+@keyframes fh {
+  0%,100% { transform:rotate(3deg); }
+  50%     { transform:rotate(-7deg); }
+}
+@keyframes fv {
+  0%,100% { transform:rotate(16deg); }
+  12.5%   { transform:rotate(8deg); }
+  25%     { transform:rotate(0deg); }
+  37.5%   { transform:rotate(-6deg); }
+  50%     { transform:rotate(-12deg); }
+  62.5%   { transform:rotate(-4deg); }
+  75%     { transform:rotate(2deg); }
+  87.5%   { transform:rotate(8deg); }
+}
+@keyframes fq {
+  0%,100% { transform:translate(0,0); }
+  12.5%   { transform:translate(-2px,1px); }
+  25%     { transform:translate(-4px,2px); }
+  37.5%   { transform:translate(-2px,1px); }
+  50%     { transform:translate(0,0); }
+  62.5%   { transform:translate(2px,-2px); }
+  75%     { transform:translate(5px,-4px); }
+  87.5%   { transform:translate(2px,-2px); }
+}
+
+/* Dust */
+@keyframes dst {
+  0%   { transform:translate(0,0) scale(1); opacity:0; }
+  15%  { opacity:1; }
+  80%  { opacity:0.3; }
+  100% { transform:translate(var(--dx,25px),var(--dy,-30px)) scale(0); opacity:0; }
+}
+
+/* ===============================
+   15. ELECTRIC BACKGROUND GLOW
+   =============================== */
+
+.elec-bg {
+  position:absolute;
+  left:180px; top:60px;
+  width:700px; height:420px;
+  border-radius:50%;
+  background:
+    radial-gradient(ellipse 55% 42% at 52% 55%, rgba(255,226,52,0.22) 0%, transparent 65%),
+    radial-gradient(ellipse 32% 28% at 32% 42%, rgba(100,210,255,0.10) 0%, transparent 55%),
+    radial-gradient(ellipse 30% 24% at 68% 48%, rgba(200,140,255,0.08) 0%, transparent 50%);
+  filter:blur(24px);
+  animation:eglow 2.8s ease-in-out infinite;
+  z-index:0;
+  pointer-events:none;
+}
+@keyframes eglow {
+  0%,100% { opacity:0.6; transform:scale(1); }
+  50%     { opacity:1;   transform:scale(1.07); }
+}
+
+/* ===============================
+   16. LOGO — bolt in rounded square
+   =============================== */
+
+.logo {
+  position:absolute;
+  left:262px; top:88px;
+  width:268px; height:268px;
+  border:17px solid rgba(255,226,52,0.30);
+  border-radius:54px;
+  z-index:1;
+  pointer-events:none;
+  animation:logopulse 2.8s ease-in-out infinite;
+  box-shadow:
+    0 0 40px rgba(255,226,52,0.20),
+    0 0 80px rgba(255,180,0,0.08),
+    inset 0 0 30px rgba(255,226,52,0.07);
+}
+.logo::before {
+  content:'';
+  position:absolute;
+  inset:-30px;
+  border:2px solid rgba(255,226,52,0.09);
+  border-radius:76px;
+  animation:logopulse 2.8s ease-in-out infinite 0.9s;
+}
+@keyframes logopulse {
+  0%,100% {
+    box-shadow:0 0 40px rgba(255,226,52,0.20), 0 0 80px rgba(255,180,0,0.08), inset 0 0 30px rgba(255,226,52,0.07);
+    border-color:rgba(255,226,52,0.30);
+  }
+  50% {
+    box-shadow:0 0 80px rgba(255,226,52,0.45), 0 0 140px rgba(255,180,0,0.20), inset 0 0 50px rgba(255,226,52,0.15);
+    border-color:rgba(255,226,52,0.60);
+  }
+}
+
+.logo-bolt {
+  position:absolute;
+  left:50%; top:50%;
+  transform:translate(-50%,-50%);
+  width:128px; height:192px;
+  background:rgba(255,226,52,0.22);
+  clip-path:polygon(68% 0%, 22% 48%, 51% 48%, 10% 100%, 82% 52%, 53% 52%, 86% 0%);
+  animation:boltpulse 2.8s ease-in-out infinite;
+}
+@keyframes boltpulse {
+  0%,100% { opacity:0.50; filter:drop-shadow(0 0 8px rgba(255,226,52,0.55)); }
+  50%     { opacity:1;    filter:drop-shadow(0 0 22px rgba(255,226,52,1)) drop-shadow(0 0 45px rgba(255,200,0,0.65)); }
+}
+
+/* ===============================
+   17. ELECTRIC ARCS
+   =============================== */
+
+.arc {
+  position:absolute;
+  width:var(--aw,65px); height:var(--ah,32px);
+  left:var(--ax); top:var(--ay);
+  border:1.5px solid transparent;
+  border-right-color:rgba(255,226,52,0.75);
+  border-bottom-color:rgba(255,226,52,0.40);
+  border-radius:50%;
+  transform:rotate(var(--ar,0deg));
+  pointer-events:none;
+  z-index:3;
+  opacity:0;
+  animation:arcspark var(--as,3.4s) ease-in-out var(--adl,0s) infinite;
+}
+@keyframes arcspark {
+  0%,78%,100% { opacity:0; transform:rotate(var(--ar,0deg)) scale(0.7); }
+  86%         { opacity:1; transform:rotate(calc(var(--ar,0deg) + 22deg)) scale(1.2);
+                filter:drop-shadow(0 0 4px rgba(255,226,52,0.9)); }
+  93%         { opacity:0.6; transform:rotate(calc(var(--ar,0deg) + 8deg)) scale(1); }
+}
+
+/* ===============================
+   18. SPARKLES
+   =============================== */
+
+.sp {
+  position:absolute;
+  width:var(--spw,4px); height:var(--sph,4px);
+  left:var(--spx); top:var(--spy);
+  background:#ffe234;
+  border-radius:50%;
+  pointer-events:none;
+  z-index:6;
+  opacity:0;
+  animation:sparkle var(--spd,2.2s) ease-in-out var(--spdl,0s) infinite;
+  box-shadow:0 0 6px 2px rgba(255,226,52,0.85);
+}
+.sp::before,.sp::after {
+  content:'';
+  position:absolute;
+  left:50%; top:50%;
+  transform:translate(-50%,-50%);
+  background:rgba(255,226,52,0.75);
+}
+.sp::before { width:1px; height:280%; }
+.sp::after  { width:280%; height:1px; }
+@keyframes sparkle {
+  0%,30%,100% { opacity:0; transform:scale(0) rotate(0deg); }
+  50%         { opacity:1; transform:scale(1.5) rotate(45deg); }
+  68%         { opacity:0.4; transform:scale(0.7) rotate(90deg); }
+}
+
+</style>
+</head>
+<body>
+
+<input type="checkbox" id="sl">
+<label class="lb" for="sl">SLOW-MO</label>
+
+<div class="scene">
+  <div class="stage">
+
+    <!-- ELECTRIC BACKGROUND -->
+    <div class="elec-bg"></div>
+
+    <!-- LOGO: bolt in rounded square -->
+    <div class="logo"><div class="logo-bolt"></div></div>
+
+    <div class="gd"></div>
+    <div class="sd"></div>
+
+    <div class="l">
+
+      <!-- TAIL -->
+      <div class="tl t1"><div></div></div>
+      <div class="tl t2"><div></div></div>
+      <div class="tl t3"><div></div></div>
+      <div class="tl t4"><div></div></div>
+      <div class="tl t5"><div></div></div>
+      <div class="tl t6"><div></div></div>
+      <div class="tl t7"><div></div></div>
+      <div class="tl t8"><div></div></div>
+
+      <!-- FAR LEGS -->
+      <div class="lf ff">
+        <div class="fs"><div></div></div>
+        <div class="fu"><div></div></div>
+        <div class="fk"><div></div></div>
+        <div class="fl"><div></div></div>
+        <div class="fp"><div></div></div>
+      </div>
+      <div class="lf fr">
+        <div class="ft"><div></div></div>
+        <div class="fh"><div></div></div>
+        <div class="fv"><div></div></div>
+        <div class="fq"><div></div></div>
+      </div>
+
+      <!-- BODY -->
+      <div class="sh ld"><div class="rose"></div></div>
+      <div class="rb"><div></div></div>
+      <div class="wa"><div></div></div>
+      <div class="hp"><div></div></div>
+
+      <div class="nk"><div></div></div>
+
+      <!-- HEAD -->
+      <div class="hd"><div></div></div>
+      <div class="eb"><div></div></div>
+      <div class="ef"><div></div></div>
+      <div class="ey"><div></div></div>
+      <div class="mz"><div></div></div>
+      <div class="nz"><div></div></div>
+      <div class="ck"><div></div></div>
+      <div class="ws"><div></div></div>
+
+      <!-- NEAR LEGS -->
+      <div class="ln nr">
+        <div class="nt"><div></div></div>
+        <div class="nh"><div></div></div>
+        <div class="nv"><div></div></div>
+        <div class="nq"><div></div></div>
+      </div>
+      <div class="ln nf">
+        <div class="ns"><div></div></div>
+        <div class="nu"><div></div></div>
+        <div class="nk2"><div></div></div>
+        <div class="nl"><div></div></div>
+        <div class="np"><div></div></div>
+      </div>
+
+    </div>
+
+    <!-- DUST -->
+    <div class="dt" style="--px:170px;--py:500px;--pd:5.2s;--pdl:0s;--dx:30px;--dy:-25px"></div>
+    <div class="dt" style="--px:290px;--py:504px;--pd:4.6s;--pdl:0.8s;--dx:25px;--dy:-20px"></div>
+    <div class="dt" style="--px:410px;--py:496px;--pd:5.8s;--pdl:1.5s;--dx:35px;--dy:-28px"></div>
+    <div class="dt" style="--px:510px;--py:500px;--pd:4.2s;--pdl:2.2s;--dx:20px;--dy:-22px"></div>
+    <div class="dt" style="--px:250px;--py:508px;--pd:6.0s;--pdl:3.0s;--dx:28px;--dy:-26px"></div>
+    <div class="dt" style="--px:370px;--py:498px;--pd:4.8s;--pdl:0.4s;--dx:22px;--dy:-18px"></div>
+    <div class="dt" style="--px:150px;--py:506px;--pd:5.5s;--pdl:1.8s;--dx:32px;--dy:-24px"></div>
+    <div class="dt" style="--px:490px;--py:504px;--pd:4.4s;--pdl:2.8s;--dx:18px;--dy:-20px"></div>
+    <div class="dt" style="--px:330px;--py:500px;--pd:5.0s;--pdl:1.2s;--dx:26px;--dy:-22px"></div>
+    <div class="dt" style="--px:220px;--py:512px;--pd:4.0s;--pdl:3.5s;--dx:24px;--dy:-18px"></div>
+    <div class="dt" style="--px:450px;--py:494px;--pd:5.6s;--pdl:0.6s;--dx:30px;--dy:-28px;--pw:2px;--ph:2px"></div>
+    <div class="dt" style="--px:190px;--py:514px;--pd:4.3s;--pdl:2.5s;--dx:20px;--dy:-15px;--pw:2px;--ph:2px"></div>
+    <div class="dt" style="--px:550px;--py:498px;--pd:5.4s;--pdl:1.6s;--dx:28px;--dy:-22px;--pw:2px;--ph:2px"></div>
+    <div class="dt" style="--px:300px;--py:512px;--pd:4.7s;--pdl:3.2s;--dx:22px;--dy:-16px;--pw:2px;--ph:2px"></div>
+    <div class="dt" style="--px:130px;--py:492px;--pd:6.2s;--pdl:0.2s;--dx:35px;--dy:-30px;--pw:2px;--ph:2px"></div>
+
+    <!-- ELECTRIC ARCS -->
+    <div class="arc" style="--ax:262px;--ay:100px;--aw:92px;--ah:46px;--ar:18deg;--as:3.0s;--adl:0s"></div>
+    <div class="arc" style="--ax:490px;--ay:128px;--aw:72px;--ah:36px;--ar:-38deg;--as:2.7s;--adl:0.6s"></div>
+    <div class="arc" style="--ax:300px;--ay:340px;--aw:82px;--ah:40px;--ar:52deg;--as:3.6s;--adl:1.3s"></div>
+    <div class="arc" style="--ax:555px;--ay:270px;--aw:62px;--ah:30px;--ar:-22deg;--as:2.4s;--adl:0.3s"></div>
+    <div class="arc" style="--ax:190px;--ay:210px;--aw:78px;--ah:38px;--ar:70deg;--as:3.9s;--adl:1.9s"></div>
+    <div class="arc" style="--ax:420px;--ay:90px;--aw:55px;--ah:26px;--ar:-55deg;--as:2.2s;--adl:0.9s"></div>
+    <div class="arc" style="--ax:350px;--ay:380px;--aw:68px;--ah:34px;--ar:35deg;--as:3.3s;--adl:2.4s"></div>
+
+    <!-- SPARKLES -->
+    <div class="sp" style="--spx:258px;--spy:102px;--spd:2.0s;--spdl:0s"></div>
+    <div class="sp" style="--spx:385px;--spy:88px;--spd:2.7s;--spdl:0.4s;--spw:3px;--sph:3px"></div>
+    <div class="sp" style="--spx:500px;--spy:118px;--spd:1.8s;--spdl:0.8s"></div>
+    <div class="sp" style="--spx:328px;--spy:336px;--spd:2.5s;--spdl:1.2s;--spw:3px;--sph:3px"></div>
+    <div class="sp" style="--spx:196px;--spy:258px;--spd:2.9s;--spdl:0.2s"></div>
+    <div class="sp" style="--spx:548px;--spy:192px;--spd:2.1s;--spdl:1.7s;--spw:5px;--sph:5px"></div>
+    <div class="sp" style="--spx:436px;--spy:368px;--spd:1.7s;--spdl:0.9s;--spw:3px;--sph:3px"></div>
+    <div class="sp" style="--spx:318px;--spy:148px;--spd:3.1s;--spdl:2.1s"></div>
+    <div class="sp" style="--spx:582px;--spy:290px;--spd:2.4s;--spdl:0.5s;--spw:3px;--sph:3px"></div>
+    <div class="sp" style="--spx:148px;--spy:316px;--spd:2.2s;--spdl:1.4s"></div>
+    <div class="sp" style="--spx:460px;--spy:72px;--spd:1.9s;--spdl:0.7s;--spw:5px;--sph:5px"></div>
+    <div class="sp" style="--spx:274px;--spy:370px;--spd:2.6s;--spdl:1.0s"></div>
+
+  </div>
+</div>
+
+</body>
+</html>

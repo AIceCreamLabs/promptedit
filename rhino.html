@@ -1,0 +1,1332 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Thunder Rhino</title>
+<style>
+
+:root
+{
+  font-size: 22vmin;
+
+  --outlines: transparent;
+  --speed: 1.2s;
+  --delay-gap: 8;
+
+  --body-width: 4.4rem;
+  --body-height: 3rem;
+
+  --color-rhino: #0E1013;
+  --color-rhino-back: #1A1C20;
+  --color-rhino-light: #2A2C30;
+  --color-horn: #FFD23F;
+
+  --color-hoof: #1A1C20;
+  --color-dust: #8B5A2B;
+  --color-floor: #E8D9BE;
+  --color-sky-top: #C4C4FF;
+  --color-sky-bot: #E8D9BE;
+}
+
+input[type=checkbox]
+{
+  opacity: 0;
+  position: fixed;
+}
+
+input[type=checkbox]:checked ~ label
+{
+  --outlines: rgba(255, 215, 63, 0.5);
+  --speed: 8s;
+
+  --color-rhino: rgba(14, 16, 19, 0.5);
+  --color-rhino-back: rgba(26, 28, 32, 0.5);
+  --color-rhino-light: rgba(42, 44, 48, 0.5);
+  --color-horn: rgba(255, 210, 63, 0.8);
+  --color-hoof: rgba(26, 28, 32, 0.5);
+}
+
+input[type=checkbox]:checked ~ label .hint
+{
+  opacity: 0.8;
+}
+
+*{ position: relative; }
+
+html, body
+{
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  padding: 0;
+  background: linear-gradient(180deg, var(--color-sky-top) 0%, #D8D8FF 45%, #F0E6D0 75%, var(--color-sky-bot) 100%);
+  font-family: system-ui, -apple-system, sans-serif;
+}
+
+body
+{
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+
+label
+{
+  cursor: pointer;
+  display: contents;
+}
+
+/* --- hint text --- */
+
+.hint
+{
+  position: fixed;
+  bottom: 1.5rem;
+  left: 50%;
+  transform: translateX(-50%);
+  font-size: 0.08rem;
+  color: rgba(0, 0, 0, 0.25);
+  letter-spacing: 0.02rem;
+  text-transform: uppercase;
+  pointer-events: none;
+  z-index: 100;
+  transition: opacity 0.4s;
+  user-select: none;
+  font-weight: 500;
+}
+
+.hint span { display: inline-block; animation: hint-pulse 2s ease-in-out infinite; }
+
+@keyframes hint-pulse
+{
+  0%, 100% { opacity: 0.25; transform: translateY(0); }
+  50% { opacity: 0.6; transform: translateY(-0.02rem); }
+}
+
+/* --- floor --- */
+
+.floor
+{
+  background: linear-gradient(0deg, #D4B896 0%, #E8D9BE 40%, transparent 100%);
+  position: fixed;
+  top: calc(50vh + (var(--body-height) / 2) - 0.2rem);
+  left: 0;
+  right: 0;
+  bottom: 0;
+  overflow: hidden;
+  z-index: 0;
+}
+
+.floor::before
+{
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 0.03rem;
+  background: rgba(0, 0, 0, 0.08);
+  border-radius: 50%;
+  filter: blur(0.01rem);
+}
+
+/* --- dust system --- */
+
+.dust
+{
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: calc(((100vh - var(--body-height)) / 2) + 0.02rem);
+  overflow: hidden;
+  pointer-events: none;
+  z-index: 1;
+}
+
+.dust .particle
+{
+  width: 0.06rem;
+  height: 0.06rem;
+  border-radius: 50%;
+  position: absolute;
+  background: var(--color-dust);
+  opacity: 0;
+  border: 1px dashed var(--outlines);
+  top: calc(50vh + (var(--body-height) / 2) - 0.06rem);
+  left: calc(50vw - (var(--body-width) / 2) + (var(--body-width) * 0.15));
+}
+
+.dust.back .particle
+{
+  left: calc(50vw - (var(--body-width) / 2) + (var(--body-width) * 0.55));
+}
+
+.particle { animation: dust-fly var(--speed) ease-out infinite; }
+.dust.back .particle { animation: dust-fly-back var(--speed) ease-out infinite; }
+
+.particle:nth-child(1)  { --dx: 0.2; --dy: 0.04; --sc: 3; --rt: 40;  --dl: 0.00s; }
+.particle:nth-child(2)  { --dx: 0.4; --dy: 0.02; --sc: 4; --rt: 110; --dl: 0.02s; }
+.particle:nth-child(3)  { --dx: 0.1; --dy: 0.07; --sc: 5; --rt: 210; --dl: 0.04s; }
+.particle:nth-child(4)  { --dx: 0.6; --dy: 0.03; --sc: 3; --rt: 75;  --dl: 0.06s; }
+.particle:nth-child(5)  { --dx: 0.3; --dy: 0.05; --sc: 6; --rt: 310; --dl: 0.08s; }
+.particle:nth-child(6)  { --dx: 0.5; --dy: 0.01; --sc: 4; --rt: 20;  --dl: 0.10s; }
+.particle:nth-child(7)  { --dx: 0.2; --dy: 0.04; --sc: 5; --rt: 260; --dl: 0.12s; }
+.particle:nth-child(8)  { --dx: 0.7; --dy: 0.06; --sc: 3; --rt: 170; --dl: 0.14s; }
+.particle:nth-child(9)  { --dx: 0.4; --dy: 0.02; --sc: 6; --rt: 95;  --dl: 0.16s; }
+.particle:nth-child(10) { --dx: 0.3; --dy: 0.05; --sc: 4; --rt: 340; --dl: 0.18s; }
+.particle:nth-child(11) { --dx: 0.5; --dy: 0.03; --sc: 5; --rt: 55;  --dl: 0.20s; }
+.particle:nth-child(12) { --dx: 0.1; --dy: 0.06; --sc: 3; --rt: 145; --dl: 0.22s; }
+.particle:nth-child(13) { --dx: 0.6; --dy: 0.01; --sc: 6; --rt: 280; --dl: 0.24s; }
+.particle:nth-child(14) { --dx: 0.4; --dy: 0.04; --sc: 4; --rt: 15;  --dl: 0.26s; }
+.particle:nth-child(15) { --dx: 0.2; --dy: 0.07; --sc: 5; --rt: 185; --dl: 0.28s; }
+.particle:nth-child(16) { --dx: 0.5; --dy: 0.02; --sc: 3; --rt: 230; --dl: 0.30s; }
+.particle:nth-child(17) { --dx: 0.3; --dy: 0.05; --sc: 6; --rt: 155; --dl: 0.32s; }
+.particle:nth-child(18) { --dx: 0.7; --dy: 0.03; --sc: 4; --rt: 35;  --dl: 0.34s; }
+.particle:nth-child(19) { --dx: 0.1; --dy: 0.08; --sc: 5; --rt: 290; --dl: 0.36s; }
+.particle:nth-child(20) { --dx: 0.4; --dy: 0.01; --sc: 3; --rt: 105; --dl: 0.38s; }
+
+.dust.back .particle:nth-child(1)  { --dlb: 0.70s; }
+.dust.back .particle:nth-child(2)  { --dlb: 0.72s; }
+.dust.back .particle:nth-child(3)  { --dlb: 0.74s; }
+.dust.back .particle:nth-child(4)  { --dlb: 0.76s; }
+.dust.back .particle:nth-child(5)  { --dlb: 0.78s; }
+.dust.back .particle:nth-child(6)  { --dlb: 0.80s; }
+.dust.back .particle:nth-child(7)  { --dlb: 0.82s; }
+.dust.back .particle:nth-child(8)  { --dlb: 0.84s; }
+.dust.back .particle:nth-child(9)  { --dlb: 0.86s; }
+.dust.back .particle:nth-child(10) { --dlb: 0.88s; }
+.dust.back .particle:nth-child(11) { --dlb: 0.90s; }
+.dust.back .particle:nth-child(12) { --dlb: 0.92s; }
+.dust.back .particle:nth-child(13) { --dlb: 0.94s; }
+.dust.back .particle:nth-child(14) { --dlb: 0.96s; }
+.dust.back .particle:nth-child(15) { --dlb: 0.98s; }
+.dust.back .particle:nth-child(16) { --dlb: 1.00s; }
+.dust.back .particle:nth-child(17) { --dlb: 1.02s; }
+.dust.back .particle:nth-child(18) { --dlb: 1.04s; }
+.dust.back .particle:nth-child(19) { --dlb: 1.06s; }
+.dust.back .particle:nth-child(20) { --dlb: 1.08s; }
+
+@keyframes dust-fly
+{
+  0%
+  {
+    transform: translateX(0) translateY(0) scale(1) rotate(0deg);
+    opacity: 0;
+    animation-delay: var(--dl);
+  }
+  8%
+  {
+    opacity: 0.7;
+  }
+  100%
+  {
+    transform:
+      translateX(calc(var(--dx) * var(--body-width)))
+      translateY(calc(var(--dy) * -1 * var(--body-height) / 6))
+      scale(calc(var(--sc) + 2))
+      rotate(calc(var(--rt) * -0.8deg));
+    opacity: 0;
+  }
+}
+
+@keyframes dust-fly-back
+{
+  0%
+  {
+    transform: translateX(0) translateY(0) scale(1) rotate(0deg);
+    opacity: 0;
+    animation-delay: var(--dlb);
+  }
+  8%
+  {
+    opacity: 0.5;
+  }
+  100%
+  {
+    transform:
+      translateX(calc(var(--dx) * var(--body-width) * 0.6))
+      translateY(calc(var(--dy) * -1 * var(--body-height) / 6))
+      scale(calc(var(--sc) + 2))
+      rotate(calc(var(--rt) * -0.8deg));
+    opacity: 0;
+  }
+}
+
+/* =============================================
+   RHINO RIG SYSTEM
+   ============================================= */
+
+.rhino
+{
+  width: var(--body-width);
+  height: var(--body-height);
+  border: 0px solid var(--outlines);
+}
+
+.rhino *, .rhino *:after, .rhino *:before { border: 1px dashed var(--outlines); }
+
+.rhino >*
+{
+  position: absolute;
+  top: var(--part-y, 0);
+  left: var(--part-x, 0);
+  width: var(--part-width, 10px);
+  height: var(--part-height, 10px);
+  border-radius: var(--part-radius, 0);
+  transform: rotate(var(--part-rotate, 0deg));
+  transform-origin: var(--part-origin, 50% 50%);
+  animation-delay: var(--delay, 0s) !important;
+}
+
+.rhino >* *, .rhino >* *:after, .rhino >* *:before
+{
+  position: absolute;
+  background-color: var(--color-rhino);
+  top: var(--shape-y, 0);
+  left: var(--shape-x, 0);
+  width: var(--shape-width, 10px);
+  height: var(--shape-height, 10px);
+  border-radius: var(--shape-radius, 0);
+  transform: rotate(var(--shape-rotate, 0deg));
+  transform-origin: var(--shape-origin, 50% 50%);
+  animation-delay: var(--delay, 0s) !important;
+}
+
+/* =============================================
+   BODY
+   ============================================= */
+
+.body
+{
+  --part-width: 64%;
+  --part-height: 42%;
+  --part-x: 13%;
+  --part-y: 28%;
+  --part-origin: 50% 50%;
+  border: none;
+}
+
+.body .mass
+{
+  --shape-width: 88%;
+  --shape-height: 90%;
+  --shape-x: 42%;
+  --shape-y: 6%;
+  --shape-origin: 30% 40%;
+  --shape-radius: 50% 40% 30% 30%;
+  --shape-rotate: -5deg;
+}
+
+.body .mass:after
+{
+  content: '';
+  --shape-height: 80%;
+  --shape-width: 160%;
+  --shape-x: 35%;
+  --shape-y: 40%;
+  --shape-rotate: -12deg;
+  --shape-origin: 0% 100%;
+  --shape-radius: 45%;
+}
+
+.body .barrel
+{
+  --shape-x: 5%;
+  --shape-y: 5%;
+  --shape-width: 40%;
+  --shape-height: 85%;
+  --shape-rotate: 4deg;
+  --shape-origin: 50% 50%;
+  --shape-radius: 50% 60% 40% 50%;
+}
+
+.body .barrel:after
+{
+  content: '';
+  --shape-height: 45%;
+  --shape-width: 80%;
+  --shape-x: 65%;
+  --shape-y: 35%;
+  --shape-rotate: 10deg;
+  --shape-origin: 0% 100%;
+  --shape-radius: 50%;
+}
+
+.body .barrel.last:after { content: none; }
+
+/* shoulder hump */
+.body .hump
+{
+  --shape-x: 5%;
+  --shape-y: -18%;
+  --shape-width: 30%;
+  --shape-height: 28%;
+  --shape-radius: 55% 55% 40% 40%;
+  --shape-rotate: -2deg;
+  --shape-origin: 50% 100%;
+  background-color: var(--color-rhino);
+}
+
+/* rump */
+.body .rump
+{
+  --shape-x: 68%;
+  --shape-y: -10%;
+  --shape-width: 34%;
+  --shape-height: 75%;
+  --shape-origin: 0 0;
+  --shape-rotate: 6deg;
+  --shape-radius: 40% 55% 45% 50%;
+}
+
+/* belly underline */
+.body .belly
+{
+  --shape-x: 20%;
+  --shape-y: 55%;
+  --shape-width: 50%;
+  --shape-height: 30%;
+  --shape-radius: 50% / 30%;
+  --shape-rotate: -2deg;
+  background-color: var(--color-rhino-light);
+  opacity: 0.3;
+}
+
+/* =============================================
+   NECK
+   ============================================= */
+
+.neck
+{
+  --part-width: 16%;
+  --part-height: 16%;
+  --part-x: 6%;
+  --part-y: 39%;
+  --part-origin: 90% 50%;
+  --part-rotate: 15deg;
+  border: none;
+}
+
+.neck .muscle
+{
+  --shape-width: 85%;
+  --shape-height: 55%;
+  --shape-radius: 45%;
+  --shape-y: 28%;
+  --shape-x: 5%;
+  --shape-rotate: 8deg;
+}
+
+.neck .crest
+{
+  --shape-x: 5%;
+  --shape-y: 5%;
+  --shape-width: 55%;
+  --shape-height: 35%;
+  --shape-radius: 50% / 25%;
+  --shape-rotate: 0deg;
+}
+
+.neck .base
+{
+  --shape-width: 50%;
+  --shape-height: 42%;
+  --shape-x: 30%;
+  --shape-y: 10%;
+  --shape-radius: 30%;
+  --shape-rotate: -3deg;
+}
+
+/* =============================================
+   HEAD
+   ============================================= */
+
+.head
+{
+  --part-width: 22%;
+  --part-height: 15%;
+  --part-x: -7%;
+  --part-y: 2%;
+  --part-origin: 100% 50%;
+  --part-rotate: -22deg;
+  border: none;
+}
+
+/* cranium — rounded back */
+.head .cranium
+{
+  --shape-width: 42%;
+  --shape-height: 70%;
+  --shape-radius: 50% 35% 30% 50%;
+  --shape-x: 55%;
+  --shape-y: 14%;
+  --shape-rotate: 18deg;
+}
+
+/* eye — small, dark */
+.head .eye
+{
+  background-color: var(--color-rhino-back);
+  --shape-width: 6%;
+  --shape-height: 9%;
+  --shape-radius: 50%;
+  --shape-x: 48%;
+  --shape-y: 20%;
+  --shape-rotate: 0deg;
+}
+
+/* cheek mass */
+.head .cheek
+{
+  --shape-width: 35%;
+  --shape-height: 50%;
+  --shape-y: 30%;
+  --shape-x: 28%;
+  --shape-radius: 45%;
+  --shape-rotate: 5deg;
+}
+
+/* sloping forehead / snout bridge */
+.head .bridge
+{
+  --shape-x: 5%;
+  --shape-y: 8%;
+  --shape-width: 45%;
+  --shape-height: 42%;
+  --shape-radius: 40% 30% 20% 40%;
+  --shape-rotate: -6deg;
+}
+
+/* muzzle — broad, rounded square */
+.head .muzzle
+{
+  --shape-x: -12%;
+  --shape-y: 14%;
+  --shape-width: 32%;
+  --shape-height: 30%;
+  --shape-radius: 40% 30% 20% 40%;
+  --shape-rotate: -8deg;
+}
+
+/* jaw mass */
+.head .jaw
+{
+  --shape-width: 25%;
+  --shape-height: 50%;
+  --shape-x: 22%;
+  --shape-y: 40%;
+  --shape-radius: 40%;
+  --shape-rotate: 20deg;
+}
+
+/* lower lip/chin */
+.head .chin
+{
+  --shape-width: 20%;
+  --shape-height: 32%;
+  --shape-y: 32%;
+  --shape-x: -8%;
+  --shape-radius: 30%;
+  --shape-rotate: 15deg;
+}
+
+/* nose tip */
+.head .nose
+{
+  --shape-x: -16%;
+  --shape-y: 22%;
+  --shape-width: 14%;
+  --shape-height: 18%;
+  --shape-radius: 40%;
+  --shape-rotate: -10deg;
+  background-color: var(--color-rhino-light);
+}
+
+/* =============================================
+   EAR
+   ============================================= */
+
+.ear
+{
+  --part-width: 7%;
+  --part-height: 9%;
+  --part-x: 11%;
+  --part-y: 0%;
+  --part-rotate: 0deg;
+  --part-origin: 50% 100%;
+  border: none;
+  z-index: 12;
+}
+
+.ear .flap
+{
+  --shape-width: 100%;
+  --shape-height: 100%;
+  --shape-radius: 30% 70% 40% 50%;
+  --shape-rotate: -15deg;
+  --shape-origin: 50% 100%;
+  background-color: var(--color-rhino-light);
+}
+
+/* =============================================
+   LIGHTNING HORN
+   ============================================= */
+
+.horn
+{
+  --part-width: 14%;
+  --part-height: 22%;
+  --part-x: -12%;
+  --part-y: -14%;
+  --part-rotate: 0deg;
+  --part-origin: 50% 100%;
+  border: none;
+  z-index: 15;
+}
+
+.horn .bolt
+{
+  --shape-width: 100%;
+  --shape-height: 100%;
+  --shape-radius: 0;
+  --shape-x: 0;
+  --shape-y: 0;
+  --shape-rotate: 0deg;
+  --shape-origin: 50% 100%;
+  background-color: var(--color-horn);
+  clip-path: polygon(
+    40% 0%,
+    100% 28%,
+    50% 28%,
+    100% 100%,
+    0% 62%,
+    38% 62%
+  );
+  filter: drop-shadow(0 0 0.04rem rgba(255, 210, 63, 0.4));
+}
+
+.horn .bolt::after
+{
+  content: '';
+  --shape-width: 60%;
+  --shape-height: 60%;
+  --shape-radius: 0;
+  --shape-x: 20%;
+  --shape-y: 20%;
+  --shape-rotate: 0deg;
+  --shape-origin: 50% 50%;
+  background-color: rgba(255, 255, 255, 0.15);
+  clip-path: polygon(
+    40% 0%,
+    100% 28%,
+    50% 28%,
+    100% 100%,
+    0% 62%,
+    38% 62%
+  );
+}
+
+/* =============================================
+   TAIL
+   ============================================= */
+
+.tail
+{
+  --part-width: 14%;
+  --part-height: 6%;
+  --part-x: 74%;
+  --part-y: 36%;
+  --part-rotate: 3deg;
+  --part-origin: 0% 50%;
+  border: none;
+}
+
+.tail .stub
+{
+  --shape-width: 35%;
+  --shape-height: 40%;
+  --shape-rotate: 0deg;
+  --shape-origin: 10% 50%;
+  --shape-radius: 50%;
+}
+
+.tail .stub:after
+{
+  content: '';
+  --shape-width: 50%;
+  --shape-height: 25%;
+  --shape-rotate: 8deg;
+  --shape-origin: 0% 50%;
+  --shape-radius: 50%;
+  --shape-y: 25%;
+  --shape-x: 50%;
+}
+
+.tail .stub:before
+{
+  content: '';
+  --shape-width: 40%;
+  --shape-height: 20%;
+  --shape-rotate: 15deg;
+  --shape-origin: 0% 50%;
+  --shape-radius: 50%;
+  --shape-y: -5%;
+  --shape-x: 55%;
+}
+
+/* =============================================
+   FRONT LEG
+   ============================================= */
+
+.front-leg
+{
+  --part-width: 20%;
+  --part-height: 56%;
+  --part-x: 18%;
+  --part-y: 42%;
+  --part-origin: 100% 50%;
+  border: none;
+}
+
+.front-leg.right
+{
+  --color-rhino: var(--color-rhino-back);
+  --delay: calc(0s - var(--speed) / var(--delay-gap));
+}
+
+.front-leg .shoulder
+{
+  --shape-x: 10%;
+  --shape-width: 90%;
+  --shape-height: 42%;
+  --shape-origin: 100% 50%;
+  --shape-radius: 45% 30% 40% 55%;
+  --shape-rotate: -0deg;
+}
+
+.front-leg .upper
+{
+  --shape-x: 38%;
+  --shape-y: 52%;
+  --shape-width: 52%;
+  --shape-height: 80%;
+  --shape-origin: 40% 10%;
+  --shape-radius: 35% 30% 45% 45%;
+  --shape-rotate: 0deg;
+}
+
+.front-leg .upper:after
+{
+  content: '';
+  --shape-x: 32%;
+  --shape-y: 58%;
+  --shape-height: 75%;
+  --shape-radius: 35%;
+  --shape-rotate: 3deg;
+}
+
+.front-leg .knee
+{
+  --shape-x: 0%;
+  --shape-y: 105%;
+  --shape-width: 68%;
+  --shape-height: 48%;
+  --shape-radius: 40%;
+  --shape-origin: 40% 20%;
+  --shape-rotate: -0deg;
+}
+
+.front-leg .lower
+{
+  --shape-x: 2%;
+  --shape-y: 72%;
+  --shape-width: 62%;
+  --shape-height: 108%;
+  --shape-radius: 12%;
+  --shape-rotate: 6deg;
+}
+
+.front-leg .ankle
+{
+  --shape-x: -8%;
+  --shape-y: 72%;
+  --shape-width: 155%;
+  --shape-height: 38%;
+  --shape-radius: 50%;
+  --shape-rotate: 10deg;
+}
+
+.front-leg .foot
+{
+  --shape-x: -18%;
+  --shape-y: 55%;
+  --shape-width: 105%;
+  --shape-height: 170%;
+  --shape-radius: 0%;
+  --shape-rotate: 18deg;
+  clip-path: polygon(12% 0%, 82% 0%, 68% 18%, 65% 28%, 72% 38%, 78% 48%, 52% 82%, 38% 92%, 18% 68%, 10% 48%, 14% 22%);
+}
+
+.front-leg .hoof
+{
+  --shape-x: 42%;
+  --shape-y: 48%;
+  --shape-width: 100%;
+  --shape-height: 52%;
+  --shape-radius: 0%;
+  --shape-rotate: 42deg;
+  background-color: var(--color-hoof);
+}
+
+/* =============================================
+   BACK LEG
+   ============================================= */
+
+.back-leg
+{
+  --part-width: 24%;
+  --part-height: 66%;
+  --part-x: 60%;
+  --part-y: 36%;
+  --part-origin: 100% 50%;
+  border: none;
+}
+
+.back-leg.right
+{
+  --color-rhino: var(--color-rhino-back);
+  --delay: calc(0s - var(--speed) / var(--delay-gap));
+}
+
+.back-leg .top
+{
+  --shape-height: 16%;
+  --shape-width: 82%;
+  --shape-radius: 45%;
+  --shape-rotate: 12deg;
+  --shape-x: -3%;
+  background-color: transparent;
+}
+
+.back-leg .top:after
+{
+  content: '';
+  --shape-height: 130%;
+  --shape-width: 48%;
+  --shape-radius: 50% / 38%;
+  --shape-rotate: -10deg;
+  --shape-x: 48%;
+  --shape-y: 18%;
+  --shape-origin: 50% 10%;
+}
+
+.back-leg .top:before
+{
+  content: '';
+  --shape-height: 135%;
+  --shape-width: 88%;
+  --shape-radius: 50% / 48%;
+  --shape-rotate: -42deg;
+  --shape-x: 18%;
+  --shape-y: 52%;
+}
+
+.back-leg .thigh
+{
+  --shape-height: 125%;
+  --shape-width: 28%;
+  --shape-radius: 45% / 28%;
+  --shape-rotate: -82deg;
+  --shape-x: 72%;
+  --shape-y: 162%;
+  --shape-origin: 50% 0%;
+}
+
+.back-leg .thigh:before
+{
+  content: '';
+  --shape-height: 72%;
+  --shape-width: 58%;
+  --shape-radius: 50%;
+  --shape-rotate: -8deg;
+  --shape-x: -58%;
+  --shape-y: -6%;
+  --shape-origin: 50% 0%;
+}
+
+.back-leg .thigh:after
+{
+  content: '';
+  --shape-height: 32%;
+  --shape-width: 52%;
+  --shape-radius: 50%;
+  --shape-rotate: 12deg;
+  --shape-x: 108%;
+  --shape-y: 18%;
+  --shape-origin: 50% 50%;
+  background-color: transparent;
+  box-shadow: -1.2% 0.5% 0 0 var(--color-rhino);
+}
+
+.back-leg .lower-leg
+{
+  --shape-height: 85%;
+  --shape-width: 68%;
+  --shape-radius: 50% / 18%;
+  --shape-rotate: 32deg;
+  --shape-x: 76%;
+  --shape-y: 78%;
+  --shape-origin: 50% 0%;
+}
+
+.back-leg .foot
+{
+  --shape-x: -105%;
+  --shape-y: 85%;
+  --shape-width: 165%;
+  --shape-height: 52%;
+  --shape-radius: 0%;
+  --shape-rotate: -52deg;
+  clip-path: polygon(88% 0%, 94% 8%, 100% 14%, 100% 22%, 62% 38%, 62% 48%, 72% 55%, 82% 58%, 82% 62%, 18% 90%, 14% 48%, 20% 22%, 38% 12%, 72% 0%);
+}
+
+.back-leg .hoof
+{
+  --shape-x: -3%;
+  --shape-y: 58%;
+  --shape-width: 100%;
+  --shape-height: 100%;
+  --shape-radius: 0%;
+  --shape-rotate: -3deg;
+  background-color: var(--color-hoof);
+}
+
+/* =============================================
+   ANIMATIONS
+   ============================================= */
+
+@keyframes body
+{
+  0%, 100% { transform: rotate(3deg) translateX(1%) translateY(-2%); }
+  9% { transform: rotate(1.5deg) translateX(1%) translateY(0%); }
+  18.1% { transform: rotate(0deg) translateX(0%) translateY(2%); }
+  27.2% { transform: rotate(0deg) translateX(1%) translateY(0%) scaleX(0.97); }
+  36.3% { transform: rotate(0deg) translateX(1%) translateY(-1%) scaleX(0.96); }
+  45.4% { transform: rotate(0.5deg) translateX(1%) translateY(-1.5%) scaleX(0.96); }
+  54.5% { transform: rotate(1deg) translateX(1%) translateY(-2%) scaleX(0.96); }
+  63.6% { transform: rotate(1.5deg) translateX(0%) translateY(-1.5%) scaleX(0.96); }
+  72.7% { transform: rotate(2deg) translateX(0%) translateY(-1%) scaleX(0.97); }
+  81.8% { transform: rotate(2.5deg) translateX(0%) translateY(-2%) scaleX(0.98); }
+  90.9% { transform: rotate(4deg) translateX(0%) translateY(-6%) scaleX(1); }
+}
+
+.animate .body { animation: body var(--speed) linear infinite; }
+
+@keyframes neck
+{
+  0%, 100% { transform: scaleX(1) rotate(14deg) translateX(0%) translateY(-4%); }
+  16.6% { transform: scaleX(1) rotate(14deg) translateX(2%) translateY(-4%); }
+  33.3% { transform: scaleX(0.96) rotate(16deg) translateX(1%) translateY(1%); }
+  49.9% { transform: scaleX(0.94) rotate(16deg) translateX(1%) translateY(-1%); }
+  66.6% { transform: scaleX(0.94) rotate(14deg) translateX(0%) translateY(-5%); }
+  83.3% { transform: scaleX(1) rotate(12deg) translateX(0%) translateY(-5%); }
+}
+
+.animate .neck { animation: neck var(--speed) linear infinite; }
+
+@keyframes head
+{
+  0%, 100% { transform: rotate(-24deg) translateX(-2%) translateY(4%); }
+  16.6% { transform: rotate(-24deg) translateX(0%) translateY(6%); }
+  33.3% { transform: rotate(-22deg) translateX(2%) translateY(10%); }
+  49.9% { transform: rotate(-20deg) translateX(6%) translateY(14%); }
+  66.6% { transform: rotate(-22deg) translateX(2%) translateY(14%); }
+  83.3% { transform: rotate(-24deg) translateX(-5%) translateY(5%); }
+}
+
+.animate .head { animation: head var(--speed) linear infinite; }
+
+@keyframes ear
+{
+  0%, 100% { transform: rotate(0deg); }
+  50% { transform: rotate(-4deg); }
+}
+
+.animate .ear { animation: ear var(--speed) linear infinite; }
+
+@keyframes horn
+{
+  0%, 100% { transform: rotate(0deg) scale(1); }
+  33.3% { transform: rotate(-1deg) scale(1); }
+  66.6% { transform: rotate(0deg) scale(0.98); }
+}
+
+.animate .horn { animation: horn var(--speed) linear infinite; }
+
+@keyframes tail
+{
+  0%, 100% { transform: rotate(-3deg) translateX(-1%) translateY(25%); }
+  16.6% { transform: rotate(-3deg) translateX(-1%) translateY(18%); }
+  33.3% { transform: rotate(-3deg) translateX(-3%) translateY(8%); }
+  49.9% { transform: rotate(-3deg) translateX(-3%) translateY(8%); }
+  66.6% { transform: rotate(-3deg) translateX(-3%) translateY(12%); }
+  83.3% { transform: rotate(-3deg) translateX(-3%) translateY(16%); }
+}
+
+.animate .tail { animation: tail var(--speed) linear infinite; }
+
+@keyframes front-shoulder
+{
+  0%, 100% { transform: rotate(8deg) translateX(0%) translateY(3%); }
+  8.3% { transform: rotate(3deg) translateX(-4%) translateY(0%); }
+  16.6% { transform: rotate(0deg) translateX(-5%) translateY(-1%); }
+  24.9% { transform: rotate(0deg) translateX(4%) translateY(0%); }
+  33.3% { transform: rotate(-12deg) translateX(3%) translateY(-5%); }
+  41.6% { transform: rotate(-12deg) translateX(5%) translateY(-4%); }
+  49.9% { transform: rotate(-8deg) translateX(4%) translateY(0%); }
+  58.3% { transform: rotate(-4deg) translateX(12%) translateY(-2%); }
+  66.6% { transform: rotate(6deg) translateX(10%) translateY(2%); }
+  74.9% { transform: rotate(0deg) translateX(0%) translateY(0%); }
+  83.3% { transform: rotate(0deg) translateX(0%) translateY(0%); }
+  91.6% { transform: rotate(8deg) translateX(0%) translateY(0%); }
+}
+
+.animate .front-leg .shoulder { animation: front-shoulder var(--speed) linear infinite; }
+
+@keyframes front-upper
+{
+  0%, 100% { transform: rotate(20deg) translateX(12%) translateY(3%); }
+  8.3% { transform: rotate(18deg) translateX(16%) translateY(4%); }
+  16.6% { transform: rotate(13deg) translateX(10%) translateY(4%); }
+  24.9% { transform: rotate(0deg) translateX(0%) translateY(0%); }
+  33.3% { transform: rotate(7deg) translateX(3%) translateY(4%); }
+  41.6% { transform: rotate(-3deg) translateX(-12%) translateY(6%); }
+  49.9% { transform: rotate(-1deg) translateX(-8%) translateY(4%); }
+  58.3% { transform: rotate(8deg) translateX(7%) translateY(4%); }
+  66.6% { transform: rotate(12deg) translateX(8%) translateY(-4%); }
+  74.9% { transform: rotate(30deg) translateX(16%) translateY(-6%); }
+  83.3% { transform: rotate(34deg) translateX(6%) translateY(-4%); }
+  91.6% { transform: rotate(22deg) translateX(10%) translateY(-1%); }
+}
+
+.animate .front-leg .upper { animation: front-upper var(--speed) linear infinite; }
+
+@keyframes front-knee
+{
+  0%, 100% { transform: rotate(-6deg) translateX(0%) translateY(0%); }
+  8.3% { transform: rotate(-4deg) translateX(0%) translateY(0%); }
+  16.6% { transform: rotate(-5deg) translateX(0%) translateY(0%); }
+  24.9% { transform: rotate(-8deg) translateX(0%) translateY(0%); }
+  33.3% { transform: rotate(-22deg) translateX(-10%) translateY(4%); }
+  41.6% { transform: rotate(-14deg) translateX(0%) translateY(-4%); }
+  49.9% { transform: rotate(-11deg) translateX(0%) translateY(0%); }
+  58.3% { transform: rotate(-36deg) translateX(-9%) translateY(0%); }
+  66.6% { transform: rotate(-38deg) translateX(-12%) translateY(0%); }
+  74.9% { transform: rotate(-40deg) translateX(-4%) translateY(0%); }
+  83.3% { transform: rotate(-32deg) translateX(-8%) translateY(3%); }
+  91.6% { transform: rotate(-20deg) translateX(-12%) translateY(4%); }
+}
+
+.animate .front-leg .knee { animation: front-knee var(--speed) linear infinite; }
+
+@keyframes front-lower
+{
+  0%, 100% { transform: rotate(-10deg) translateX(8%) translateY(0%); }
+  8.3% { transform: rotate(4deg) translateX(0%) translateY(-4%); }
+  16.6% { transform: rotate(4deg) translateX(0%) translateY(0%); }
+  24.9% { transform: rotate(5deg) translateX(0%) translateY(0%); }
+  33.3% { transform: rotate(-5deg) translateX(3%) translateY(-5%); }
+  41.6% { transform: rotate(0deg) translateX(0%) translateY(-4%); }
+  49.9% { transform: rotate(-10deg) translateX(8%) translateY(-8%); }
+  58.3% { transform: rotate(0deg) translateX(0%) translateY(-12%); }
+  66.6% { transform: rotate(-6deg) translateX(12%) translateY(-8%); }
+  74.9% { transform: rotate(-6deg) translateX(0%) translateY(0%); }
+  83.3% { transform: rotate(-6deg) translateX(6%) translateY(0%); }
+  91.6% { transform: rotate(-4deg) translateX(8%) translateY(-12%); }
+}
+
+.animate .front-leg .lower { animation: front-lower var(--speed) linear infinite; }
+
+@keyframes front-ankle
+{
+  0%, 100% { transform: rotate(8deg) translateX(0%) translateY(0%); }
+  8.3% { transform: rotate(8deg) translateX(0%) translateY(0%); }
+  16.6% { transform: rotate(8deg) translateX(0%) translateY(0%); }
+  24.9% { transform: rotate(8deg) translateX(0%) translateY(0%); }
+  33.3% { transform: rotate(6deg) translateX(4%) translateY(0%); }
+  41.6% { transform: rotate(8deg) translateX(0%) translateY(0%); }
+  49.9% { transform: rotate(0deg) translateX(0%) translateY(0%); }
+  58.3% { transform: rotate(0deg) translateX(0%) translateY(-8%); }
+  66.6% { transform: rotate(-12deg) translateX(0%) translateY(0%); }
+  74.9% { transform: rotate(-12deg) translateX(0%) translateY(0%); }
+  83.3% { transform: rotate(-4deg) translateX(0%) translateY(-8%); }
+  91.6% { transform: rotate(8deg) translateX(0%) translateY(0%); }
+}
+
+.animate .front-leg .ankle { animation: front-ankle var(--speed) linear infinite; }
+
+@keyframes front-foot
+{
+  0%, 100% { transform: rotate(-12deg) translateX(16%) translateY(0%); }
+  8.3% { transform: rotate(-6deg) translateX(20%) translateY(0%); }
+  16.6% { transform: rotate(-5deg) translateX(14%) translateY(0%); }
+  24.9% { transform: rotate(20deg) translateX(0%) translateY(0%); }
+  33.3% { transform: rotate(-4deg) translateX(20%) translateY(0%); }
+  41.6% { transform: rotate(-14deg) translateX(20%) translateY(0%); }
+  49.9% { transform: rotate(-12deg) translateX(13%) translateY(0%); }
+  58.3% { transform: rotate(-12deg) translateX(18%) translateY(0%); }
+  66.6% { transform: rotate(-12deg) translateX(20%) translateY(0%); }
+  74.9% { transform: rotate(-12deg) translateX(20%) translateY(0%); }
+  83.3% { transform: rotate(-12deg) translateX(20%) translateY(0%); }
+  91.6% { transform: rotate(-20deg) translateX(20%) translateY(4%); }
+}
+
+.animate .front-leg .foot { animation: front-foot var(--speed) linear infinite; }
+
+@keyframes back-top
+{
+  0%, 100% { transform: rotate(0deg) translateX(-2%) translateY(20%); }
+  8.3% { transform: rotate(-2deg) translateX(-3%) translateY(14%); }
+  16.6% { transform: rotate(-4deg) translateX(-6%) translateY(11%); }
+  24.9% { transform: rotate(10deg) translateX(0%) translateY(4%); }
+  33.3% { transform: rotate(13deg) translateX(-7%) translateY(10%); }
+  41.6% { transform: rotate(18deg) translateX(-2%) translateY(8%); }
+  49.9% { transform: rotate(26deg) translateX(4%) translateY(14%); }
+  58.3% { transform: rotate(26deg) translateX(4%) translateY(16%); }
+  66.6% { transform: rotate(30deg) translateX(8%) translateY(16%); }
+  74.9% { transform: rotate(28deg) translateX(8%) translateY(18%); }
+  83.3% { transform: rotate(24deg) translateX(10%) translateY(16%); }
+  91.6% { transform: rotate(12deg) translateX(4%) translateY(16%); }
+}
+
+.animate .back-leg .top { animation: back-top var(--speed) linear infinite; }
+
+@keyframes back-thigh
+{
+  0%, 100% { transform: rotate(-18deg) translateX(-12%) translateY(-4%); }
+  8.3% { transform: rotate(-18deg) translateX(-12%) translateY(-3%); }
+  16.6% { transform: rotate(-16deg) translateX(-14%) translateY(-4%); }
+  24.9% { transform: rotate(-38deg) translateX(0%) translateY(0%); }
+  33.3% { transform: rotate(-46deg) translateX(0%) translateY(4%); }
+  41.6% { transform: rotate(-52deg) translateX(8%) translateY(-1%); }
+  49.9% { transform: rotate(-52deg) translateX(4%) translateY(0%); }
+  58.3% { transform: rotate(-36deg) translateX(32%) translateY(-8%); }
+  66.6% { transform: rotate(-34deg) translateX(0%) translateY(-8%); }
+  74.9% { transform: rotate(-26deg) translateX(2%) translateY(-4%); }
+  83.3% { transform: rotate(-26deg) translateX(4%) translateY(-4%); }
+  91.6% { transform: rotate(-30deg) translateX(-8%) translateY(-6%); }
+}
+
+.animate .back-leg .thigh { animation: back-thigh var(--speed) linear infinite; }
+
+@keyframes back-lower-leg
+{
+  0%, 100% { transform: rotate(16deg) translateX(0%) translateY(0%); }
+  8.3% { transform: rotate(12deg) translateX(-12%) translateY(0%); }
+  16.6% { transform: rotate(11deg) translateX(-16%) translateY(0%); }
+  24.9% { transform: rotate(19deg) translateX(0%) translateY(0%); }
+  33.3% { transform: rotate(31deg) translateX(0%) translateY(2%); }
+  41.6% { transform: rotate(44deg) translateX(16%) translateY(4%); }
+  49.9% { transform: rotate(46deg) translateX(20%) translateY(2%); }
+  58.3% { transform: rotate(36deg) translateX(12%) translateY(2%); }
+  66.6% { transform: rotate(30deg) translateX(0%) translateY(0%); }
+  74.9% { transform: rotate(20deg) translateX(-16%) translateY(-1%); }
+  83.3% { transform: rotate(16deg) translateX(-8%) translateY(-1%); }
+  91.6% { transform: rotate(28deg) translateX(0%) translateY(0%); }
+}
+
+.animate .back-leg .lower-leg { animation: back-lower-leg var(--speed) linear infinite; }
+
+@keyframes back-foot
+{
+  0%, 100% { transform: rotate(16deg) translateX(0%) translateY(-8%); }
+  8.3% { transform: rotate(8deg) translateX(4%) translateY(-8%); }
+  16.6% { transform: rotate(-26deg) translateX(0%) translateY(0%); }
+  24.9% { transform: rotate(-28deg) translateX(0%) translateY(0%); }
+  33.3% { transform: rotate(-24deg) translateX(8%) translateY(-4%); }
+  41.6% { transform: rotate(-32deg) translateX(0%) translateY(0%); }
+  49.9% { transform: rotate(-28deg) translateX(0%) translateY(0%); }
+  58.3% { transform: rotate(-24deg) translateX(4%) translateY(-4%); }
+  66.6% { transform: rotate(-16deg) translateX(8%) translateY(-4%); }
+  74.9% { transform: rotate(-5deg) translateX(2%) translateY(-4%); }
+  83.3% { transform: rotate(3deg) translateX(2%) translateY(-6%); }
+  91.6% { transform: rotate(8deg) translateX(6%) translateY(-8%); }
+}
+
+.animate .back-leg .foot { animation: back-foot var(--speed) linear infinite; }
+
+</style>
+</head>
+<body>
+
+<input type="checkbox" id="toggle">
+<label for="toggle">
+
+<span class="hint"><span>⚡ click the rhino for rig view &amp; slow-motion ⚡</span></span>
+
+<div class="floor"></div>
+
+<div class="rhino animate">
+
+  <!-- FRONT LEG RIGHT (far) -->
+  <div class="front-leg right">
+    <div class="shoulder">
+      <div class="upper">
+        <div class="knee">
+          <div class="lower">
+            <div class="ankle">
+              <div class="foot">
+                <div class="hoof"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- BACK LEG RIGHT (far) -->
+  <div class="back-leg right">
+    <div class="top">
+      <div class="thigh">
+        <div class="lower-leg">
+          <div class="foot">
+            <div class="hoof"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- TAIL -->
+  <div class="tail">
+    <div class="stub"></div>
+  </div>
+
+  <!-- BODY -->
+  <div class="body">
+    <div class="mass">
+      <div class="barrel">
+        <div class="barrel">
+          <div class="barrel last"></div>
+        </div>
+      </div>
+    </div>
+    <div class="hump"></div>
+    <div class="rump"></div>
+    <div class="belly"></div>
+  </div>
+
+  <!-- LIGHTNING HORN -->
+  <div class="horn">
+    <div class="bolt"></div>
+  </div>
+
+  <!-- NECK -->
+  <div class="neck">
+    <div class="muscle"></div>
+    <div class="crest"></div>
+    <div class="base"></div>
+  </div>
+
+  <!-- EAR -->
+  <div class="ear">
+    <div class="flap"></div>
+  </div>
+
+  <!-- HEAD -->
+  <div class="head">
+    <div class="cranium"></div>
+    <div class="bridge"></div>
+    <div class="cheek"></div>
+    <div class="muzzle"></div>
+    <div class="jaw"></div>
+    <div class="chin"></div>
+    <div class="eye"></div>
+    <div class="nose"></div>
+  </div>
+
+  <!-- FRONT LEG LEFT (near) -->
+  <div class="front-leg left">
+    <div class="shoulder">
+      <div class="upper">
+        <div class="knee">
+          <div class="lower">
+            <div class="ankle">
+              <div class="foot">
+                <div class="hoof"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- BACK LEG LEFT (near) -->
+  <div class="back-leg left">
+    <div class="top">
+      <div class="thigh">
+        <div class="lower-leg">
+          <div class="foot">
+            <div class="hoof"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<div class="dust front">
+  <div class="particle"></div>
+  <div class="particle"></div>
+  <div class="particle"></div>
+  <div class="particle"></div>
+  <div class="particle"></div>
+  <div class="particle"></div>
+  <div class="particle"></div>
+  <div class="particle"></div>
+  <div class="particle"></div>
+  <div class="particle"></div>
+  <div class="particle"></div>
+  <div class="particle"></div>
+  <div class="particle"></div>
+  <div class="particle"></div>
+  <div class="particle"></div>
+  <div class="particle"></div>
+  <div class="particle"></div>
+  <div class="particle"></div>
+  <div class="particle"></div>
+  <div class="particle"></div>
+</div>
+
+<div class="dust back">
+  <div class="particle"></div>
+  <div class="particle"></div>
+  <div class="particle"></div>
+  <div class="particle"></div>
+  <div class="particle"></div>
+  <div class="particle"></div>
+  <div class="particle"></div>
+  <div class="particle"></div>
+  <div class="particle"></div>
+  <div class="particle"></div>
+  <div class="particle"></div>
+  <div class="particle"></div>
+  <div class="particle"></div>
+  <div class="particle"></div>
+  <div class="particle"></div>
+  <div class="particle"></div>
+  <div class="particle"></div>
+  <div class="particle"></div>
+  <div class="particle"></div>
+  <div class="particle"></div>
+</div>
+
+</label>
+
+</body>
+</html>

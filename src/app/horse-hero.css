@@ -1,0 +1,1016 @@
+/* ============================================================
+   HORSE HERO — PromptEdit brand adaptation
+   font-size: 22vmin on .horse-scene makes 1em = 22vmin
+   All original rem → em so everything scales off that unit
+   ============================================================ */
+
+/* ── Box-sizing reset: original HTML used content-box ────── */
+.horse-scene,
+.horse-scene *,
+.horse-scene *::before,
+.horse-scene *::after {
+  box-sizing: content-box;
+}
+
+/* ── All scene elements get position:relative first ─────── */
+.horse-scene * { position: relative; }
+
+/* ── Scene wrapper ─────────────────────────────────────────── */
+
+.horse-scene {
+  font-size: 22vmin;
+
+  --outlines:   transparent;
+  --speed:      0.8s;
+  --delay-gap:  8;
+
+  --body-width:  3.8em;
+  --body-height: 2.5em;
+
+  --color-body:       #0E1013;
+  --color-body-back:  #1A1C20;
+  --color-bolt:       #FFD23F;
+  --color-hoof:       #0E1013;
+  --color-dust:       rgba(14, 16, 19, 0.09);
+
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  isolation: isolate;
+  background: linear-gradient(180deg, #FAFAF8 0%, #F8F7F3 55%, #F2EFE7 100%);
+}
+
+/* ── Toggle ─────────────────────────────────────────────────── */
+
+.horse-toggle {
+  opacity: 0;
+  position: absolute;
+  width: 0;
+  height: 0;
+  pointer-events: none;
+}
+
+.horse-toggle:checked ~ .horse-label {
+  --outlines:         rgba(255, 210, 63, 0.45);
+  --speed:            8s;
+  --color-body:       rgba(14, 16, 19, 0.10);
+  --color-body-back:  rgba(26, 28, 32, 0.10);
+  --color-bolt:       rgba(255, 210, 63, 0.55);
+  --color-hoof:       rgba(14, 16, 19, 0.10);
+}
+
+.horse-label {
+  cursor: pointer;
+  display: contents;
+}
+
+/* ── Rig hint (replaces original .hint) ─────────────────────── */
+
+.horse-rig-hint {
+  position: absolute;
+  bottom: 1.4em;
+  left: 50%;
+  transform: translateX(-50%);
+  font-size: 0.065em;
+  color: rgba(14, 16, 19, 0.20);
+  letter-spacing: 0.025em;
+  pointer-events: none;
+  z-index: 50;
+  user-select: none;
+  font-weight: 500;
+  animation: hint-pulse 2s ease-in-out infinite;
+  white-space: nowrap;
+  font-family: system-ui, -apple-system, sans-serif;
+}
+
+@keyframes hint-pulse {
+  0%, 100% { opacity: 0.20; }
+  50%       { opacity: 0.50; }
+}
+
+/* ── Floor ──────────────────────────────────────────────────── */
+
+.horse-floor {
+  background: linear-gradient(0deg, #E8E6DF 0%, #F0EEE9 40%, transparent 100%);
+  position: absolute;
+  top: calc(50vh + (var(--body-height) / 2) - 0.2em);
+  left: 0;
+  right: 0;
+  bottom: 0;
+  overflow: hidden;
+  z-index: 0;
+}
+
+.horse-floor::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 0.03em;
+  background: rgba(14, 16, 19, 0.04);
+  border-radius: 50%;
+  filter: blur(0.01em);
+}
+
+/* ── Dust ───────────────────────────────────────────────────── */
+
+.horse-dust {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: calc(((100vh - var(--body-height)) / 2) + 0.02em);
+  overflow: hidden;
+  pointer-events: none;
+  z-index: 1;
+}
+
+.horse-dust .particle {
+  width: 0.05em;
+  height: 0.05em;
+  border-radius: 50%;
+  position: absolute;
+  background: var(--color-dust);
+  opacity: 0;
+  border: 1px dashed var(--outlines);
+  top: calc(50vh + (var(--body-height) / 2) - 0.05em);
+  left: calc(50vw - (var(--body-width) / 2) + (var(--body-width) * 0.15));
+}
+
+.horse-dust.back .particle {
+  left: calc(50vw - (var(--body-width) / 2) + (var(--body-width) * 0.5));
+}
+
+.horse-dust .particle { animation: dust-float var(--speed) ease-out infinite; }
+.horse-dust.back .particle { animation: dust-float-back var(--speed) ease-out infinite; }
+
+.horse-dust .particle:nth-child(1)  { --dx: 0.3; --dy: 0.05; --sc: 2; --rt: 45;  --delay: 0.00s; }
+.horse-dust .particle:nth-child(2)  { --dx: 0.5; --dy: 0.02; --sc: 3; --rt: 120; --delay: 0.01s; }
+.horse-dust .particle:nth-child(3)  { --dx: 0.2; --dy: 0.08; --sc: 4; --rt: 200; --delay: 0.02s; }
+.horse-dust .particle:nth-child(4)  { --dx: 0.7; --dy: 0.03; --sc: 2; --rt: 80;  --delay: 0.03s; }
+.horse-dust .particle:nth-child(5)  { --dx: 0.4; --dy: 0.06; --sc: 5; --rt: 300; --delay: 0.04s; }
+.horse-dust .particle:nth-child(6)  { --dx: 0.6; --dy: 0.01; --sc: 3; --rt: 15;  --delay: 0.05s; }
+.horse-dust .particle:nth-child(7)  { --dx: 0.3; --dy: 0.04; --sc: 4; --rt: 250; --delay: 0.06s; }
+.horse-dust .particle:nth-child(8)  { --dx: 0.8; --dy: 0.07; --sc: 2; --rt: 180; --delay: 0.07s; }
+.horse-dust .particle:nth-child(9)  { --dx: 0.5; --dy: 0.02; --sc: 5; --rt: 90;  --delay: 0.08s; }
+.horse-dust .particle:nth-child(10) { --dx: 0.4; --dy: 0.05; --sc: 3; --rt: 330; --delay: 0.09s; }
+.horse-dust .particle:nth-child(11) { --dx: 0.6; --dy: 0.03; --sc: 4; --rt: 60;  --delay: 0.10s; }
+.horse-dust .particle:nth-child(12) { --dx: 0.2; --dy: 0.06; --sc: 2; --rt: 140; --delay: 0.11s; }
+.horse-dust .particle:nth-child(13) { --dx: 0.7; --dy: 0.01; --sc: 5; --rt: 270; --delay: 0.12s; }
+.horse-dust .particle:nth-child(14) { --dx: 0.5; --dy: 0.04; --sc: 3; --rt: 10;  --delay: 0.13s; }
+.horse-dust .particle:nth-child(15) { --dx: 0.3; --dy: 0.07; --sc: 4; --rt: 190; --delay: 0.14s; }
+.horse-dust .particle:nth-child(16) { --dx: 0.6; --dy: 0.02; --sc: 2; --rt: 220; --delay: 0.15s; }
+.horse-dust .particle:nth-child(17) { --dx: 0.4; --dy: 0.05; --sc: 5; --rt: 160; --delay: 0.16s; }
+.horse-dust .particle:nth-child(18) { --dx: 0.8; --dy: 0.03; --sc: 3; --rt: 40;  --delay: 0.17s; }
+.horse-dust .particle:nth-child(19) { --dx: 0.2; --dy: 0.08; --sc: 4; --rt: 280; --delay: 0.18s; }
+.horse-dust .particle:nth-child(20) { --dx: 0.5; --dy: 0.01; --sc: 2; --rt: 110; --delay: 0.19s; }
+.horse-dust .particle:nth-child(21) { --dx: 0.7; --dy: 0.04; --sc: 5; --rt: 350; --delay: 0.20s; }
+.horse-dust .particle:nth-child(22) { --dx: 0.3; --dy: 0.06; --sc: 3; --rt: 30;  --delay: 0.21s; }
+.horse-dust .particle:nth-child(23) { --dx: 0.6; --dy: 0.02; --sc: 4; --rt: 210; --delay: 0.22s; }
+.horse-dust .particle:nth-child(24) { --dx: 0.4; --dy: 0.07; --sc: 2; --rt: 150; --delay: 0.23s; }
+.horse-dust .particle:nth-child(25) { --dx: 0.8; --dy: 0.03; --sc: 5; --rt: 70;  --delay: 0.24s; }
+.horse-dust .particle:nth-child(26) { --dx: 0.2; --dy: 0.05; --sc: 3; --rt: 240; --delay: 0.25s; }
+.horse-dust .particle:nth-child(27) { --dx: 0.5; --dy: 0.01; --sc: 4; --rt: 100; --delay: 0.26s; }
+.horse-dust .particle:nth-child(28) { --dx: 0.7; --dy: 0.06; --sc: 2; --rt: 310; --delay: 0.27s; }
+.horse-dust .particle:nth-child(29) { --dx: 0.3; --dy: 0.04; --sc: 5; --rt: 20;  --delay: 0.28s; }
+.horse-dust .particle:nth-child(30) { --dx: 0.6; --dy: 0.02; --sc: 3; --rt: 170; --delay: 0.29s; }
+
+.horse-dust.back .particle:nth-child(1)  { --delay-b: 0.70s; }
+.horse-dust.back .particle:nth-child(2)  { --delay-b: 0.72s; }
+.horse-dust.back .particle:nth-child(3)  { --delay-b: 0.74s; }
+.horse-dust.back .particle:nth-child(4)  { --delay-b: 0.76s; }
+.horse-dust.back .particle:nth-child(5)  { --delay-b: 0.78s; }
+.horse-dust.back .particle:nth-child(6)  { --delay-b: 0.80s; }
+.horse-dust.back .particle:nth-child(7)  { --delay-b: 0.82s; }
+.horse-dust.back .particle:nth-child(8)  { --delay-b: 0.84s; }
+.horse-dust.back .particle:nth-child(9)  { --delay-b: 0.86s; }
+.horse-dust.back .particle:nth-child(10) { --delay-b: 0.88s; }
+.horse-dust.back .particle:nth-child(11) { --delay-b: 0.90s; }
+.horse-dust.back .particle:nth-child(12) { --delay-b: 0.92s; }
+.horse-dust.back .particle:nth-child(13) { --delay-b: 0.94s; }
+.horse-dust.back .particle:nth-child(14) { --delay-b: 0.96s; }
+.horse-dust.back .particle:nth-child(15) { --delay-b: 0.98s; }
+.horse-dust.back .particle:nth-child(16) { --delay-b: 1.00s; }
+.horse-dust.back .particle:nth-child(17) { --delay-b: 1.02s; }
+.horse-dust.back .particle:nth-child(18) { --delay-b: 1.04s; }
+.horse-dust.back .particle:nth-child(19) { --delay-b: 1.06s; }
+.horse-dust.back .particle:nth-child(20) { --delay-b: 1.08s; }
+.horse-dust.back .particle:nth-child(21) { --delay-b: 1.10s; }
+.horse-dust.back .particle:nth-child(22) { --delay-b: 1.12s; }
+.horse-dust.back .particle:nth-child(23) { --delay-b: 1.14s; }
+.horse-dust.back .particle:nth-child(24) { --delay-b: 1.16s; }
+.horse-dust.back .particle:nth-child(25) { --delay-b: 1.18s; }
+.horse-dust.back .particle:nth-child(26) { --delay-b: 1.20s; }
+.horse-dust.back .particle:nth-child(27) { --delay-b: 1.22s; }
+.horse-dust.back .particle:nth-child(28) { --delay-b: 1.24s; }
+.horse-dust.back .particle:nth-child(29) { --delay-b: 1.26s; }
+.horse-dust.back .particle:nth-child(30) { --delay-b: 1.28s; }
+
+@keyframes dust-float {
+  0% {
+    transform: translateX(0) translateY(0) scale(1) rotate(0deg);
+    opacity: 0;
+    animation-delay: var(--delay);
+  }
+  10% { opacity: 0.5; }
+  100% {
+    transform:
+      translateX(calc(var(--dx) * var(--body-width)))
+      translateY(calc(var(--dy) * -1 * var(--body-height) / 5))
+      scale(calc(var(--sc) + 2))
+      rotate(calc(var(--rt) * -0.5deg));
+    opacity: 0;
+  }
+}
+
+@keyframes dust-float-back {
+  0% {
+    transform: translateX(0) translateY(0) scale(1) rotate(0deg);
+    opacity: 0;
+    animation-delay: var(--delay-b);
+  }
+  10% { opacity: 0.35; }
+  100% {
+    transform:
+      translateX(calc(var(--dx) * var(--body-width) * 0.6))
+      translateY(calc(var(--dy) * -1 * var(--body-height) / 5))
+      scale(calc(var(--sc) + 2))
+      rotate(calc(var(--rt) * -0.5deg));
+    opacity: 0;
+  }
+}
+
+/* ── Electric aura (simplified for light brand) ─────────────── */
+
+.elec-aura {
+  position: absolute;
+  left: 50%; top: 50%;
+  transform: translate(-50%, -50%);
+  width: 4.8em; height: 3.2em;
+  border-radius: 50%;
+  background:
+    radial-gradient(ellipse 55% 45% at 52% 54%, rgba(255,210,63,0.18) 0%, transparent 65%),
+    radial-gradient(ellipse 30% 24% at 30% 44%, rgba(255,210,63,0.06) 0%, transparent 55%);
+  filter: blur(0.12em);
+  animation: aura-pulse 2.4s ease-in-out infinite;
+  z-index: -1;
+  pointer-events: none;
+}
+
+@keyframes aura-pulse {
+  0%, 100% { opacity: 0.7;  transform: translate(-50%, -50%) scale(1); }
+  50%       { opacity: 1;   transform: translate(-50%, -50%) scale(1.07); }
+}
+
+/* ── Logo — bolt in rounded square ─────────────────────────── */
+
+.logo-wrap {
+  position: absolute;
+  left: 50%; top: 50%;
+  transform: translate(-50%, -52%);
+  width: 1.8em; height: 1.8em;
+  background: transparent;
+  border: 0.055em solid rgba(255,210,63,0.55);
+  border-radius: 0.20em;
+  overflow: visible;
+  z-index: -1;
+  pointer-events: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  animation: logo-pulse 2.4s ease-in-out infinite;
+  box-shadow:
+    0 0 0.14em rgba(255,210,63,0.18),
+    0 0 0.30em rgba(255,180,0,0.08),
+    inset 0 0 0.10em rgba(255,210,63,0.06);
+}
+
+@keyframes logo-pulse {
+  0%, 100% {
+    box-shadow: 0 0 0.14em rgba(255,210,63,0.18), 0 0 0.30em rgba(255,180,0,0.08), inset 0 0 0.10em rgba(255,210,63,0.06);
+    border-color: rgba(255,210,63,0.40);
+  }
+  50% {
+    box-shadow: 0 0 0.28em rgba(255,210,63,0.55), 0 0 0.55em rgba(255,180,0,0.22), inset 0 0 0.18em rgba(255,210,63,0.12);
+    border-color: rgba(255,210,63,0.80);
+  }
+}
+
+.logo-bolt {
+  height: 120%;
+  width: auto;
+  display: block;
+  transform: scaleX(0.76) translateY(4%);
+  animation: bolt-pulse 2.4s ease-in-out infinite;
+}
+
+@keyframes bolt-pulse {
+  0%, 100% { opacity: 0.65; filter: drop-shadow(0 0 0.02em rgba(255,210,63,0.6)); }
+  50%       { opacity: 1;   filter: drop-shadow(0 0 0.05em rgba(255,210,63,1)) drop-shadow(0 0 0.10em rgba(255,200,0,0.65)); }
+}
+
+/* ── Sparks ─────────────────────────────────────────────────── */
+
+.spark {
+  position: absolute;
+  width: 0.04em;
+  height: 0.04em;
+  border-radius: 50%;
+  background: var(--color-bolt);
+  pointer-events: none;
+  opacity: 0;
+}
+
+.spark-1  { top: 42%; left: 38%; animation: spark-fly 1.6s 0.00s ease-out infinite; }
+.spark-2  { top: 38%; left: 44%; animation: spark-fly 1.8s 0.18s ease-out infinite; }
+.spark-3  { top: 50%; left: 36%; animation: spark-fly 1.4s 0.32s ease-out infinite; }
+.spark-4  { top: 46%; left: 50%; animation: spark-fly 2.0s 0.10s ease-out infinite; }
+.spark-5  { top: 35%; left: 42%; animation: spark-fly 1.5s 0.45s ease-out infinite; }
+.spark-6  { top: 54%; left: 40%; animation: spark-fly 1.7s 0.60s ease-out infinite; }
+.spark-7  { top: 40%; left: 48%; animation: spark-fly 1.9s 0.22s ease-out infinite; }
+.spark-8  { top: 48%; left: 34%; animation: spark-fly 1.3s 0.78s ease-out infinite; }
+.spark-9  { top: 44%; left: 54%; animation: spark-fly 1.6s 0.55s ease-out infinite; }
+.spark-10 { top: 52%; left: 46%; animation: spark-fly 1.4s 0.40s ease-out infinite; }
+
+@keyframes spark-fly {
+  0% {
+    transform: translate(0, 0) scale(1);
+    opacity: 0;
+  }
+  10% { opacity: 0.9; }
+  60% { opacity: 0.4; }
+  100% {
+    transform:
+      translate(
+        calc((var(--sx, 1) * 0.25em)),
+        calc((var(--sy, -1) * 0.20em))
+      )
+      scale(0.3);
+    opacity: 0;
+  }
+}
+
+.spark-1  { --sx:  1.2; --sy: -1.4; }
+.spark-2  { --sx: -0.8; --sy: -1.8; }
+.spark-3  { --sx:  0.4; --sy: -1.0; }
+.spark-4  { --sx:  1.6; --sy: -0.6; }
+.spark-5  { --sx: -1.4; --sy: -1.2; }
+.spark-6  { --sx:  0.8; --sy: -1.6; }
+.spark-7  { --sx: -0.4; --sy: -2.0; }
+.spark-8  { --sx:  1.8; --sy: -0.8; }
+.spark-9  { --sx: -1.0; --sy: -1.4; }
+.spark-10 { --sx:  0.6; --sy: -1.8; }
+
+/* =============================================
+   HORSE RIG
+   ============================================= */
+
+.horse {
+  width: var(--body-width);
+  height: var(--body-height);
+  border: 0px solid var(--outlines);
+  position: relative;
+}
+
+.horse *, .horse *::after, .horse *::before {
+  border: 1px dashed var(--outlines);
+}
+
+.horse > * {
+  position: absolute;
+  top: var(--part-y, 0);
+  left: var(--part-x, 0);
+  width: var(--part-width, 10px);
+  height: var(--part-height, 10px);
+  border-radius: var(--part-radius, 0);
+  transform: rotate(var(--part-rotate, 0deg));
+  transform-origin: var(--part-origin, 50% 50%);
+  animation-delay: var(--delay, 0s) !important;
+}
+
+.horse > * * {
+  position: absolute;
+  background-color: var(--color-body);
+  top: var(--shape-y, 0);
+  left: var(--shape-x, 0);
+  width: var(--shape-width, 10px);
+  height: var(--shape-height, 10px);
+  border-radius: var(--shape-radius, 0);
+  transform: rotate(var(--shape-rotate, 0deg));
+  transform-origin: var(--shape-origin, 50% 50%);
+  animation-delay: var(--delay, 0s) !important;
+}
+
+/* pseudo-elements inside horse parts get the SAME positioning as elements */
+.horse > * *::before,
+.horse > * *::after {
+  position: absolute;
+  background-color: var(--color-body);
+  top: var(--shape-y, 0);
+  left: var(--shape-x, 0);
+  width: var(--shape-width, 10px);
+  height: var(--shape-height, 10px);
+  border-radius: var(--shape-radius, 0);
+  transform: rotate(var(--shape-rotate, 0deg));
+  transform-origin: var(--shape-origin, 50% 50%);
+  animation-delay: var(--delay, 0s) !important;
+}
+
+/* =============================================
+   HEAD
+   ============================================= */
+
+.head {
+  --part-width: 20%;
+  --part-height: 15%;
+  --part-x: -1%;
+  --part-y: 3%;
+  --part-origin: 100% 50%;
+  --part-rotate: -40deg;
+  border: none;
+}
+
+.head .skull {
+  --shape-width: 55%; --shape-height: 80%; --shape-radius: 50%;
+  --shape-x: 43%; --shape-y: 10%; --shape-rotate: 40deg;
+}
+.head .eye {
+  background-color: var(--color-body-back);
+  --shape-width: 6%; --shape-height: 10%; --shape-radius: 30% 100%;
+  --shape-x: 45%; --shape-y: 20%; --shape-rotate: 0deg;
+}
+.head .face {
+  --shape-width: 47%; --shape-height: 50%;
+  --shape-y: 8%; --shape-x: 14%; --shape-rotate: -5deg;
+}
+.head .nose {
+  --shape-x: 0%; --shape-y: 11.7%;
+  --shape-width: 24%; --shape-height: 35%;
+  --shape-radius: 50%; --shape-rotate: -12deg;
+}
+.head .jaw {
+  --shape-width: 25%; --shape-height: 60%;
+  --shape-x: 40%; --shape-y: 37%;
+  --shape-radius: 45%;
+  transform: skew(0deg) rotate(40deg);
+}
+.head .lip {
+  --shape-rotate: 40deg; --shape-x: -3%; --shape-y: 28%;
+  --shape-radius: 30%; --shape-width: 12%; --shape-height: 25%;
+}
+.head .chin {
+  --shape-width: 15%; --shape-height: 40%;
+  --shape-y: 31%; --shape-x: 2%;
+  --shape-radius: 30%; --shape-rotate: 40deg;
+}
+.head .chin::after {
+  content: '';
+  --shape-width: 130%; --shape-height: 180%; --shape-radius: 0;
+  --shape-x: 123%; --shape-y: -95%; --shape-rotate: 70deg;
+}
+.head .ear {
+  --shape-width: 14%; --shape-height: 10%;
+  --shape-y: 15%; --shape-x: 80%;
+  --shape-radius: 50%; --shape-rotate: 10deg;
+  --shape-origin: 0% 50%;
+}
+.head .ear::after {
+  content: '';
+  --shape-width: 60%; --shape-height: 35%;
+  --shape-y: 8%; --shape-x: 60%;
+  --shape-radius: 40%; --shape-rotate: -25deg;
+}
+.head .ear::before {
+  content: '';
+  --shape-width: 60%; --shape-height: 25%;
+  --shape-y: -15%; --shape-x: 45%;
+  --shape-radius: 0%; --shape-rotate: -5deg;
+}
+
+/* =============================================
+   NECK
+   ============================================= */
+
+.neck {
+  --part-width: 30%; --part-height: 25%;
+  --part-x: 5%; --part-y: 35%;
+  --part-origin: 90% 50%; --part-rotate: 45deg;
+  border: none;
+}
+.neck .under {
+  --shape-height: 40%; --shape-width: 16%;
+  --shape-radius: 50%; --shape-x: 11%; --shape-y: 55%;
+  --shape-rotate: -19deg;
+  background-color: transparent;
+  border-top: 0.07em outset var(--color-body);
+}
+.neck .front {
+  --shape-width: 75%; --shape-height: 55%;
+  --shape-radius: 50%; --shape-y: 28%;
+  --shape-x: 7%; --shape-rotate: 20deg;
+}
+.neck .top {
+  --shape-x: 10%; --shape-y: 5%;
+  --shape-width: 50%; --shape-height: 25%;
+  --shape-radius: 50% / 20%; --shape-rotate: 0deg;
+}
+.neck .top::after {
+  content: '';
+  --shape-x: 50%; --shape-y: -10%;
+  --shape-width: 70%; --shape-height: 50%;
+  --shape-radius: 0%; --shape-rotate: -5deg;
+}
+.neck .base {
+  --shape-width: 50%; --shape-height: 30%;
+  --shape-x: 20%; --shape-y: 10%;
+  --shape-radius: 30%; --shape-rotate: -10deg;
+}
+.neck .shoulder {
+  --shape-width: 50%; --shape-height: 30%;
+  --shape-x: 48%; --shape-y: -2%;
+  --shape-rotate: -20deg; --shape-radius: 50%;
+}
+
+/* =============================================
+   BODY
+   ============================================= */
+
+.body {
+  --part-width: 55%; --part-height: 33%;
+  --part-x: 20%; --part-y: 30%;
+  --part-origin: 10% 50%;
+  border: none;
+}
+.body .section {
+  --shape-width: 94%; --shape-height: 90%;
+  --shape-x: 40%; --shape-y: 5%;
+  --shape-origin: 10% 30%;
+  --shape-radius: 50% 0 20% 20%;
+  --shape-rotate: -9deg;
+}
+.body .section.last { --shape-radius: 45%; }
+.body .section.last::after { content: none; }
+.body > .section {
+  --shape-x: 4%; --shape-y: 4%;
+  --shape-width: 32%; --shape-height: 92%;
+  --shape-rotate: 10deg;
+  --shape-origin: 50% 50%;
+  --shape-radius: 45%;
+}
+.body > .section::after {
+  content: '';
+  --shape-height: 70%; --shape-width: 202%;
+  --shape-x: 40%; --shape-y: 48%;
+  --shape-rotate: -23deg;
+  --shape-origin: 0% 100%;
+  --shape-radius: 50%;
+}
+.body .back-side {
+  --shape-x: 60%; --shape-y: -10%;
+  --shape-width: 38%; --shape-height: 70%;
+  --shape-origin: 0 0;
+  --shape-rotate: 8deg;
+  --shape-radius: 40% 50% 50%;
+}
+
+/* =============================================
+   TAIL
+   ============================================= */
+
+.tail {
+  --part-width: 35%; --part-height: 18%;
+  --part-x: 63%; --part-y: 29%;
+  --part-rotate: 10deg; --part-origin: 0% 50%;
+  border: none;
+}
+.tail .nub {
+  --shape-width: 35%; --shape-height: 30%;
+  --shape-rotate: 4deg; --shape-origin: 10% 50%;
+  --shape-radius: 20% / 50%;
+  background-color: var(--color-body);
+}
+.tail .section {
+  --shape-width: 100%; --shape-height: 90%;
+  --shape-rotate: 15deg; --shape-origin: 0% 50%;
+  --shape-radius: 30% / 50%;
+  --shape-y: -25%; --shape-x: 60%;
+  background-color: var(--color-body);
+}
+.tail .section::after {
+  content: '';
+  --shape-width: 170%; --shape-height: 120%;
+  --shape-rotate: 6deg; --shape-origin: 0% 50%;
+  --shape-radius: 50%;
+  --shape-y: -10%; --shape-x: 0%;
+  background-color: transparent;
+  box-shadow: -0.015em 0.005em 0 0 var(--color-body);
+}
+.tail .section::before {
+  content: '';
+  --shape-width: 130%; --shape-height: 100%;
+  --shape-rotate: -20deg; --shape-origin: 0% 50%;
+  --shape-radius: 50%;
+  --shape-y: 0%; --shape-x: 50%;
+  background-color: transparent;
+  box-shadow: -0.015em 0.010em 0 0 var(--color-body);
+}
+.tail .nub > .section {
+  --shape-width: 50%; --shape-height: 170%;
+}
+.tail .section > * > * {
+  --shape-rotate: 0deg; --shape-height: 80%;
+}
+.tail .section > * > * > * > * {
+  --shape-rotate: -25deg; --shape-height: 40%;
+}
+
+/* =============================================
+   FRONT LEG
+   ============================================= */
+
+.front-leg {
+  --part-width: 15%; --part-height: 60%;
+  --part-x: 20%; --part-y: 40%;
+  --part-origin: 100% 50%;
+  border: none;
+}
+.front-leg.right {
+  --color-body: var(--color-body-back);
+  --delay: calc(0s - var(--speed) / var(--delay-gap));
+}
+.front-leg .shoulder {
+  --shape-x: 20%;
+  --shape-width: 80%; --shape-height: 35%;
+  --shape-origin: 100% 50%;
+  --shape-radius: 30% 30% 30% 50%;
+  --shape-rotate: -0deg;
+}
+.front-leg .upper {
+  --shape-x: 40%; --shape-y: 60%;
+  --shape-width: 40%; --shape-height: 80%;
+  --shape-origin: 40% 10%;
+  --shape-radius: 30% 30% 50% 50%;
+  --shape-rotate: 0deg;
+}
+.front-leg .upper::before {
+  content: '';
+  --shape-x: 5%; --shape-radius: 20%; --shape-rotate: 0deg;
+}
+.front-leg .upper::after {
+  content: '';
+  --shape-x: 40%; --shape-y: 60%;
+  --shape-height: 78%; --shape-radius: 40%; --shape-rotate: 5deg;
+}
+.front-leg .knee {
+  --shape-x: 0%; --shape-y: 120%;
+  --shape-width: 57%; --shape-height: 55%;
+  --shape-radius: 45%; --shape-origin: 40% 20%;
+  --shape-rotate: -0deg;
+}
+.front-leg .knee::before {
+  content: '';
+  --shape-x: 0%; --shape-y: 60%;
+  --shape-width: 30%; --shape-height: 40%;
+  --shape-radius: 30%; --shape-rotate: 0deg;
+}
+.front-leg .lower {
+  --shape-x: 0%; --shape-y: 80%;
+  --shape-width: 54%; --shape-height: 120%;
+  --shape-radius: 5%; --shape-rotate: 12deg;
+}
+.front-leg .ankle {
+  --shape-x: -20%; --shape-y: 80%;
+  --shape-width: 170%; --shape-height: 45%;
+  --shape-radius: 50%; --shape-rotate: 20deg;
+}
+.front-leg .foot {
+  --shape-x: -35%; --shape-y: 65%;
+  --shape-width: 120%; --shape-height: 200%;
+  --shape-radius: 0%; --shape-rotate: 30deg;
+  clip-path: polygon(0% 0%, 80% 0%, 65% 20%, 63% 30%, 70% 45%, 75% 55%, 46% 90%, 35% 95%, 10% 70%, 5% 50%, 10% 25%);
+}
+.front-leg .hoof {
+  --shape-x: 40%; --shape-y: 52%;
+  --shape-width: 100%; --shape-height: 50%;
+  --shape-radius: 0%; --shape-rotate: 55deg;
+  background-color: var(--color-hoof);
+}
+
+/* =============================================
+   BACK LEG
+   ============================================= */
+
+.back-leg {
+  --part-width: 20%; --part-height: 70%;
+  --part-x: 60%; --part-y: 32%;
+  --part-origin: 100% 50%;
+  border: none;
+}
+.back-leg.right {
+  --color-body: var(--color-body-back);
+  --delay: calc(0s - var(--speed) / var(--delay-gap));
+}
+.back-leg .top {
+  --shape-height: 20%; --shape-width: 75%;
+  --shape-radius: 45%; --shape-rotate: 25deg;
+  --shape-x: -8%;
+  background-color: transparent;
+}
+.back-leg .top::after {
+  content: '';
+  --shape-height: 140%; --shape-width: 40%;
+  --shape-radius: 50% / 30%; --shape-rotate: -19deg;
+  --shape-x: 55%; --shape-y: 20%; --shape-origin: 50% 10%;
+}
+.back-leg .top::before {
+  content: '';
+  --shape-height: 150%; --shape-width: 80%;
+  --shape-radius: 50% / 60%; --shape-rotate: -60deg;
+  --shape-x: 24%; --shape-y: 58%;
+}
+.back-leg .thigh {
+  --shape-height: 140%; --shape-width: 22%;
+  --shape-radius: 45% / 20%; --shape-rotate: -95deg;
+  --shape-x: 75%; --shape-y: 172%; --shape-origin: 50% 0%;
+}
+.back-leg .thigh::before {
+  content: '';
+  --shape-height: 80%; --shape-width: 50%;
+  --shape-radius: 50%; --shape-rotate: -15deg;
+  --shape-x: -66%; --shape-y: -10%; --shape-origin: 50% 0%;
+}
+.back-leg .thigh::after {
+  content: '';
+  --shape-height: 40%; --shape-width: 50%;
+  --shape-radius: 50%; --shape-rotate: 20deg;
+  --shape-x: 110%; --shape-y: 23%; --shape-origin: 50% 50%;
+  background-color: transparent;
+  box-shadow: -1.2% 0.5% 0 0 var(--color-body);
+}
+.back-leg .lower-leg {
+  --shape-height: 100%; --shape-width: 60%;
+  --shape-radius: 50% / 10%; --shape-rotate: 47deg;
+  --shape-x: 80%; --shape-y: 88%; --shape-origin: 50% 0%;
+}
+.back-leg .lower-leg::after {
+  --shape-height: 60%; --shape-width: 130%;
+  --shape-radius: 50%; --shape-rotate: -25deg;
+  --shape-x: -155%; --shape-y: 8%; --shape-origin: 50% 50%;
+  background-color: transparent;
+  box-shadow: 0.075em 0.005em 0px 0px var(--color-body);
+}
+.back-leg .foot {
+  --shape-x: -120%; --shape-y: 100%;
+  --shape-width: 180%; --shape-height: 60%;
+  --shape-radius: 0%; --shape-rotate: -70deg;
+  clip-path: polygon(90% 0%, 95% 10%, 100% 20%, 100% 30%, 60% 45%, 60% 55%, 70% 62%, 80% 65%, 80% 70%, 15% 95%, 10% 50%, 15% 25%, 30% 10%, 70% 0%);
+}
+.back-leg .hoof {
+  --shape-x: -10%; --shape-y: 65%;
+  --shape-width: 100%; --shape-height: 100%;
+  --shape-radius: 0%; --shape-rotate: -5deg;
+  background-color: var(--color-hoof);
+}
+
+/* =============================================
+   ANIMATIONS
+   ============================================= */
+
+@keyframes horse-body {
+  0%, 100% { transform: rotate(8deg) translateX(2%) translateY(-5%); }
+  9%        { transform: rotate(4deg) translateX(2%) translateY(0%); }
+  18.1%     { transform: rotate(1deg) translateX(0%) translateY(5%); }
+  27.2%     { transform: rotate(1deg) translateX(2%) translateY(0%) scaleX(0.92); }
+  36.3%     { transform: rotate(0deg) translateX(2%) translateY(-2%) scaleX(0.9); }
+  45.4%     { transform: rotate(2deg) translateX(2%) translateY(-3%) scaleX(0.9); }
+  54.5%     { transform: rotate(3deg) translateX(2%) translateY(-5%) scaleX(0.9); }
+  63.6%     { transform: rotate(4deg) translateX(0%) translateY(-4%) scaleX(0.9); }
+  72.7%     { transform: rotate(4.5deg) translateX(0%) translateY(-3%) scaleX(0.95); }
+  81.8%     { transform: rotate(6.5deg) translateX(0%) translateY(-5%) scaleX(0.95); }
+  90.9%     { transform: rotate(10deg) translateX(0%) translateY(-14%) scaleX(1); }
+}
+.animate .body { animation: horse-body var(--speed) linear infinite; }
+
+@keyframes horse-neck {
+  0%, 100% { transform: scaleX(1) rotate(40deg) translateX(0%) translateY(-10%); }
+  16.6%    { transform: scaleX(1) rotate(40deg) translateX(6%) translateY(-10%); }
+  33.3%    { transform: scaleX(0.9) rotate(45deg) translateX(3%) translateY(5%); }
+  49.9%    { transform: scaleX(0.85) rotate(45deg) translateX(3%) translateY(-5%); }
+  66.6%    { transform: scaleX(0.85) rotate(40deg) translateX(0%) translateY(-15%); }
+  83.3%    { transform: scaleX(1) rotate(35deg) translateX(0%) translateY(-15%); }
+}
+.animate .neck { animation: horse-neck var(--speed) linear infinite; }
+
+@keyframes horse-head {
+  0%, 100% { transform: rotate(-45deg) translateX(-5%) translateY(10%); }
+  16.6%    { transform: rotate(-45deg) translateX(0%) translateY(15%); }
+  33.3%    { transform: rotate(-40deg) translateX(5%) translateY(23%); }
+  49.9%    { transform: rotate(-36deg) translateX(15%) translateY(35%); }
+  66.6%    { transform: rotate(-42deg) translateX(5%) translateY(35%); }
+  83.3%    { transform: rotate(-45deg) translateX(-15%) translateY(10%); }
+}
+.animate .head { animation: horse-head var(--speed) linear infinite; }
+
+@keyframes horse-ear {
+  0%, 100% { transform: rotate(25deg); }
+  16.6%    { transform: rotate(28deg); }
+  33.3%    { transform: rotate(24deg); }
+  49.9%    { transform: rotate(30deg); }
+  66.6%    { transform: rotate(35deg); }
+  83.3%    { transform: rotate(35deg); }
+}
+.animate .head .ear { animation: horse-ear var(--speed) linear infinite; }
+
+@keyframes horse-tail {
+  0%, 100% { transform: rotate(-10deg) translateX(-5%) translateY(38%); }
+  16.6%    { transform: rotate(-10deg) translateX(-5%) translateY(28%); }
+  33.3%    { transform: rotate(-10deg) translateX(-10%) translateY(10%); }
+  49.9%    { transform: rotate(-10deg) translateX(-10%) translateY(10%); }
+  66.6%    { transform: rotate(-10deg) translateX(-10%) translateY(18%); }
+  83.3%    { transform: rotate(-10deg) translateX(-10%) translateY(25%); }
+}
+.animate .tail { animation: horse-tail var(--speed) linear infinite; }
+
+@keyframes horse-tail-s1 {
+  0%, 100% { transform: rotate(15deg); }
+  16.6%    { transform: rotate(15deg); }
+  33.3%    { transform: rotate(12deg); }
+  49.9%    { transform: rotate(5deg); }
+  66.6%    { transform: rotate(0deg); }
+  83.3%    { transform: rotate(5deg); }
+}
+.animate .tail .section { animation: horse-tail-s1 var(--speed) linear infinite; }
+
+@keyframes horse-tail-s2 {
+  0%, 100% { transform: rotate(0deg); }
+  16.6%    { transform: rotate(4deg); }
+  33.3%    { transform: rotate(15deg); }
+  49.9%    { transform: rotate(30deg); }
+  66.6%    { transform: rotate(10deg); }
+  83.3%    { transform: rotate(-5deg); }
+}
+.animate .tail .section > * > * { animation: horse-tail-s2 var(--speed) linear infinite; }
+
+@keyframes horse-tail-s3 {
+  0%, 100% { transform: rotate(-25deg); }
+  16.6%    { transform: rotate(-20deg); }
+  33.3%    { transform: rotate(-20deg); }
+  49.9%    { transform: rotate(-40deg); }
+  66.6%    { transform: rotate(0deg); }
+  83.3%    { transform: rotate(10deg); }
+}
+.animate .tail .section > * > * > * > * { animation: horse-tail-s3 var(--speed) linear infinite; }
+
+@keyframes front-shoulder {
+  0%, 100% { transform: rotate(20deg) translateX(0%) translateY(6%); }
+  8.3%     { transform: rotate(8deg) translateX(-10%) translateY(0%); }
+  16.6%    { transform: rotate(0deg) translateX(-12%) translateY(-3%); }
+  24.9%    { transform: rotate(0deg) translateX(10%) translateY(0%); }
+  33.3%    { transform: rotate(-30deg) translateX(7%) translateY(-12%); }
+  41.6%    { transform: rotate(-30deg) translateX(11%) translateY(-10%); }
+  49.9%    { transform: rotate(-20deg) translateX(10%) translateY(0%); }
+  58.3%    { transform: rotate(-10deg) translateX(30%) translateY(-5%); }
+  66.6%    { transform: rotate(15deg) translateX(25%) translateY(5%); }
+  74.9%    { transform: rotate(0deg) translateX(0%) translateY(0%); }
+  83.3%    { transform: rotate(0deg) translateX(0%) translateY(0%); }
+  91.6%    { transform: rotate(20deg) translateX(0%) translateY(0%); }
+}
+.animate .front-leg .shoulder { animation: front-shoulder var(--speed) linear infinite; }
+
+@keyframes front-upper {
+  0%, 100% { transform: rotate(50deg) translateX(30%) translateY(8%); }
+  8.3%     { transform: rotate(45deg) translateX(40%) translateY(10%); }
+  16.6%    { transform: rotate(33deg) translateX(25%) translateY(10%); }
+  24.9%    { transform: rotate(0deg) translateX(0%) translateY(0%); }
+  33.3%    { transform: rotate(18deg) translateX(7%) translateY(10%); }
+  41.6%    { transform: rotate(-8deg) translateX(-30%) translateY(15%); }
+  49.9%    { transform: rotate(-4deg) translateX(-20%) translateY(10%); }
+  58.3%    { transform: rotate(20deg) translateX(17%) translateY(10%); }
+  66.6%    { transform: rotate(30deg) translateX(20%) translateY(-10%); }
+  74.9%    { transform: rotate(75deg) translateX(40%) translateY(-15%); }
+  83.3%    { transform: rotate(85deg) translateX(15%) translateY(-10%); }
+  91.6%    { transform: rotate(55deg) translateX(25%) translateY(-5%); }
+}
+.animate .front-leg .upper { animation: front-upper var(--speed) linear infinite; }
+
+@keyframes front-knee {
+  0%, 100% { transform: rotate(-15deg) translateX(0%) translateY(0%); }
+  8.3%     { transform: rotate(-10deg) translateX(0%) translateY(0%); }
+  16.6%    { transform: rotate(-12deg) translateX(0%) translateY(0%); }
+  24.9%    { transform: rotate(-20deg) translateX(0%) translateY(0%); }
+  33.3%    { transform: rotate(-55deg) translateX(-25%) translateY(10%); }
+  41.6%    { transform: rotate(-35deg) translateX(0%) translateY(-10%); }
+  49.9%    { transform: rotate(-28deg) translateX(0%) translateY(0%); }
+  58.3%    { transform: rotate(-90deg) translateX(-22%) translateY(0%); }
+  66.6%    { transform: rotate(-95deg) translateX(-30%) translateY(0%); }
+  74.9%    { transform: rotate(-98deg) translateX(-10%) translateY(0%); }
+  83.3%    { transform: rotate(-80deg) translateX(-20%) translateY(8%); }
+  91.6%    { transform: rotate(-50deg) translateX(-30%) translateY(10%); }
+}
+.animate .front-leg .knee { animation: front-knee var(--speed) linear infinite; }
+
+@keyframes front-lower {
+  0%, 100% { transform: rotate(-25deg) translateX(20%) translateY(0%); }
+  8.3%     { transform: rotate(10deg) translateX(0%) translateY(-10%); }
+  16.6%    { transform: rotate(10deg) translateX(0%) translateY(0%); }
+  24.9%    { transform: rotate(12deg) translateX(0%) translateY(0%); }
+  33.3%    { transform: rotate(-12deg) translateX(7%) translateY(-12%); }
+  41.6%    { transform: rotate(0deg) translateX(0%) translateY(-10%); }
+  49.9%    { transform: rotate(-23deg) translateX(20%) translateY(-20%); }
+  58.3%    { transform: rotate(0deg) translateX(0%) translateY(-30%); }
+  66.6%    { transform: rotate(-15deg) translateX(30%) translateY(-20%); }
+  74.9%    { transform: rotate(-15deg) translateX(0%) translateY(0%); }
+  83.3%    { transform: rotate(-15deg) translateX(15%) translateY(0%); }
+  91.6%    { transform: rotate(-10deg) translateX(20%) translateY(-30%); }
+}
+.animate .front-leg .lower { animation: front-lower var(--speed) linear infinite; }
+
+@keyframes front-ankle {
+  0%, 100% { transform: rotate(20deg) translateX(0%) translateY(0%); }
+  33.3%    { transform: rotate(15deg) translateX(10%) translateY(0%); }
+  49.9%    { transform: rotate(0deg) translateX(0%) translateY(0%); }
+  58.3%    { transform: rotate(0deg) translateX(0%) translateY(-20%); }
+  66.6%    { transform: rotate(-30deg) translateX(0%) translateY(0%); }
+  74.9%    { transform: rotate(-30deg) translateX(0%) translateY(0%); }
+  83.3%    { transform: rotate(-10deg) translateX(0%) translateY(-20%); }
+  91.6%    { transform: rotate(20deg) translateX(0%) translateY(0%); }
+}
+.animate .front-leg .ankle { animation: front-ankle var(--speed) linear infinite; }
+
+@keyframes front-foot {
+  0%, 100% { transform: rotate(-28deg) translateX(40%) translateY(0%); }
+  8.3%     { transform: rotate(-15deg) translateX(50%) translateY(0%); }
+  16.6%    { transform: rotate(-11deg) translateX(35%) translateY(0%); }
+  24.9%    { transform: rotate(50deg) translateX(0%) translateY(0%); }
+  33.3%    { transform: rotate(-10deg) translateX(50%) translateY(0%); }
+  41.6%    { transform: rotate(-36deg) translateX(50%) translateY(0%); }
+  49.9%    { transform: rotate(-30deg) translateX(32%) translateY(0%); }
+  58.3%    { transform: rotate(-30deg) translateX(45%) translateY(0%); }
+  91.6%    { transform: rotate(-50deg) translateX(50%) translateY(10%); }
+}
+.animate .front-leg .foot { animation: front-foot var(--speed) linear infinite; }
+
+@keyframes back-top {
+  0%, 100% { transform: rotate(0deg) translateX(-5%) translateY(50%); }
+  8.3%     { transform: rotate(-5deg) translateX(-7%) translateY(38%); }
+  16.6%    { transform: rotate(-10deg) translateX(-14%) translateY(30%); }
+  24.9%    { transform: rotate(25deg) translateX(0%) translateY(10%); }
+  33.3%    { transform: rotate(32deg) translateX(-18%) translateY(25%); }
+  41.6%    { transform: rotate(45deg) translateX(-5%) translateY(20%); }
+  49.9%    { transform: rotate(65deg) translateX(10%) translateY(35%); }
+  58.3%    { transform: rotate(65deg) translateX(10%) translateY(40%); }
+  66.6%    { transform: rotate(75deg) translateX(20%) translateY(40%); }
+  74.9%    { transform: rotate(70deg) translateX(20%) translateY(45%); }
+  83.3%    { transform: rotate(60deg) translateX(25%) translateY(40%); }
+  91.6%    { transform: rotate(30deg) translateX(10%) translateY(40%); }
+}
+.animate .back-leg .top { animation: back-top var(--speed) linear infinite; }
+
+@keyframes back-thigh {
+  0%, 100% { transform: rotate(-45deg) translateX(-30%) translateY(-10%); }
+  8.3%     { transform: rotate(-45deg) translateX(-30%) translateY(-8%); }
+  16.6%    { transform: rotate(-43deg) translateX(-35%) translateY(-10%); }
+  24.9%    { transform: rotate(-95deg) translateX(0%) translateY(0%); }
+  33.3%    { transform: rotate(-115deg) translateX(0%) translateY(10%); }
+  41.6%    { transform: rotate(-130deg) translateX(20%) translateY(-5%); }
+  49.9%    { transform: rotate(-130deg) translateX(10%) translateY(0%); }
+  58.3%    { transform: rotate(-90deg) translateX(80%) translateY(-20%); }
+  66.6%    { transform: rotate(-85deg) translateX(0%) translateY(-20%); }
+  74.9%    { transform: rotate(-65deg) translateX(5%) translateY(-10%); }
+  83.3%    { transform: rotate(-65deg) translateX(10%) translateY(-10%); }
+  91.6%    { transform: rotate(-75deg) translateX(-20%) translateY(-15%); }
+}
+.animate .back-leg .thigh { animation: back-thigh var(--speed) linear infinite; }
+
+@keyframes back-lower-leg {
+  0%, 100% { transform: rotate(40deg) translateX(0%) translateY(0%); }
+  8.3%     { transform: rotate(30deg) translateX(-30%) translateY(0%); }
+  16.6%    { transform: rotate(28deg) translateX(-40%) translateY(0%); }
+  24.9%    { transform: rotate(47deg) translateX(0%) translateY(0%); }
+  33.3%    { transform: rotate(78deg) translateX(0%) translateY(5%); }
+  41.6%    { transform: rotate(110deg) translateX(40%) translateY(10%); }
+  49.9%    { transform: rotate(115deg) translateX(50%) translateY(5%); }
+  58.3%    { transform: rotate(90deg) translateX(30%) translateY(5%); }
+  66.6%    { transform: rotate(76deg) translateX(0%) translateY(0%); }
+  74.9%    { transform: rotate(50deg) translateX(-40%) translateY(-4%); }
+  83.3%    { transform: rotate(40deg) translateX(-20%) translateY(-5%); }
+  91.6%    { transform: rotate(70deg) translateX(0%) translateY(0%); }
+}
+.animate .back-leg .lower-leg { animation: back-lower-leg var(--speed) linear infinite; }
+
+@keyframes back-foot {
+  0%, 100% { transform: rotate(40deg) translateX(0%) translateY(-20%); }
+  8.3%     { transform: rotate(20deg) translateX(10%) translateY(-20%); }
+  16.6%    { transform: rotate(-65deg) translateX(0%) translateY(0%); }
+  24.9%    { transform: rotate(-70deg) translateX(0%) translateY(0%); }
+  33.3%    { transform: rotate(-60deg) translateX(20%) translateY(-10%); }
+  41.6%    { transform: rotate(-80deg) translateX(0%) translateY(0%); }
+  49.9%    { transform: rotate(-70deg) translateX(0%) translateY(0%); }
+  58.3%    { transform: rotate(-60deg) translateX(10%) translateY(-10%); }
+  66.6%    { transform: rotate(-43deg) translateX(20%) translateY(-10%); }
+  74.9%    { transform: rotate(-13deg) translateX(5%) translateY(-10%); }
+  83.3%    { transform: rotate(8deg) translateX(5%) translateY(-15%); }
+  91.6%    { transform: rotate(20deg) translateX(15%) translateY(-20%); }
+}
+.animate .back-leg .foot { animation: back-foot var(--speed) linear infinite; }
